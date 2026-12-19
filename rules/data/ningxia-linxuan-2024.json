@@ -1,0 +1,48 @@
+{
+  "id": "ningxia-linxuan-2024",
+  "scene": "exam",
+  "name": "宁夏区直机关公开遴选和公开选调公务员",
+  "aliases": ["宁夏遴选", "宁夏公务员"],
+  "authority": "宁夏人事考试中心",
+  "scope": {
+    "year": 2024,
+    "region": "CN-NX",
+    "region_label": "宁夏"
+  },
+  "flow": "official_tool",
+  "status": "expired",
+  "valid_from": null,
+  "valid_until": null,
+  "requirements": {
+    "pixels": {
+      "level": "H",
+      "aspect": "3:4",
+      "note": "近期2寸正面免冠彩色证件照，具体像素以工具为准"
+    },
+    "format": {
+      "level": "H",
+      "any_of": ["jpeg"]
+    },
+    "background": {
+      "level": "V",
+      "any_of": ["white", "blue", "red"]
+    },
+    "official_tool": {
+      "level": "P",
+      "name": "照片审核处理工具",
+      "platform": "windows",
+      "note": "在宁夏人事考试中心网首页下载中心或报名系统下载"
+    }
+  },
+  "sources": [
+    {
+      "title": "宁夏回族自治区2024年区直机关公开遴选和公开选调公务员公告",
+      "url": "https://www.nx.gov.cn/zwgk/tzgg/202403/t20240325_4495356.html",
+      "publisher": "宁夏政府网",
+      "published": "2024-03-25",
+      "checked": "2026-12-19",
+      "credibility": "official_regional"
+    }
+  ],
+  "unverified": ["2026年度最新公告及具体像素/大小待核实"]
+}

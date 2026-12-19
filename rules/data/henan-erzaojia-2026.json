@@ -1,0 +1,55 @@
+{
+  "id": "henan-erzaojia-2026",
+  "scene": "exam",
+  "name": "河南省二级造价工程师职业资格考试",
+  "aliases": ["河南二造", "二级造价工程师"],
+  "authority": "河南人事考试网",
+  "scope": {
+    "year": 2026,
+    "region": "CN-HA",
+    "region_label": "河南省"
+  },
+  "flow": "official_tool",
+  "status": "verified",
+  "valid_from": null,
+  "valid_until": null,
+  "requirements": {
+    "pixels": {
+      "level": "H",
+      "min": [220, 300],
+      "no_upscale": true,
+      "note": "源照片宽高像素大于 220×300，禁止缩放后使用"
+    },
+    "bytes": {
+      "level": "H",
+      "raw": "大于30KB",
+      "min": 30720
+    },
+    "format": {
+      "level": "H",
+      "any_of": ["jpeg"]
+    },
+    "background": {
+      "level": "V",
+      "any_of": ["white", "blue", "red"],
+      "note": "单色背景（红、蓝或白色背景）"
+    },
+    "official_tool": {
+      "level": "P",
+      "name": "专业照片处理工具",
+      "platform": "windows",
+      "note": "必须使用专业照片处理工具对照片进行处理，上传照片后不可更改"
+    }
+  },
+  "sources": [
+    {
+      "title": "关于做好2026年度二级造价工程师职业资格考试考务工作的通知",
+      "url": "http://www.hnrsks.com/sitesources/hnsrskszx/page_pc/ksxxnew/articleb723dd41051b48248b0b3e13d9992782.html",
+      "publisher": "河南人事考试网",
+      "published": "2026",
+      "checked": "2026-12-19",
+      "credibility": "official_regional"
+    }
+  ],
+  "unverified": []
+}

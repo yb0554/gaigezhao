@@ -1,0 +1,46 @@
+{
+  "id": "guangxi-xf-2026",
+  "scene": "exam",
+  "name": "广西考区一级注册消防工程师资格考试",
+  "aliases": ["广西消防工程师", "广西人事考试"],
+  "authority": "广西人事考试网",
+  "scope": {
+    "year": 2026,
+    "region": "CN-GX",
+    "region_label": "广西"
+  },
+  "flow": "official_tool",
+  "status": "verified",
+  "valid_from": null,
+  "valid_until": null,
+  "requirements": {
+    "pixels": {
+      "level": "H",
+      "min": [295, 413],
+      "no_upscale": true,
+      "note": "使用中国人事考试网照片审核处理工具生成"
+    },
+    "format": {
+      "level": "H",
+      "any_of": ["jpeg"]
+    },
+    "official_tool": {
+      "level": "P",
+      "name": "照片处理工具",
+      "platform": "windows",
+      "url": "http://www.cpta.com.cn/tooldown.html",
+      "note": "照片处理工具及使用说明可登录中国人事考试网下载"
+    }
+  },
+  "sources": [
+    {
+      "title": "关于做好2026年度一级注册消防工程师资格考试广西考区考务工作的通知",
+      "url": "http://www.gxpta.com.cn/ksxm/zyzglks/yjzcxfgcszgks/yjxfgcskwtz/t32808.html",
+      "publisher": "广西人事考试网",
+      "published": "2026",
+      "checked": "2026-12-19",
+      "credibility": "official_regional"
+    }
+  ],
+  "unverified": []
+}

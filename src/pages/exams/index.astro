@@ -7,6 +7,12 @@ import {
   type PhotoRule,
   type RuleFlow,
 } from '../../rules/index';
+import {
+  PROVINCE_ORDER,
+  PROVINCE_PORTALS,
+  extractProvinceName,
+  getProvinceOrderIndex,
+} from '../../data/provincePortals';
 
 type GroupKey = 'national' | 'international' | 'regional' | 'general';
 
@@ -25,15 +31,7 @@ function classifyRule(rule: PhotoRule): GroupKey {
 }
 
 function normalizeProvince(rule: PhotoRule): string {
-  const label = rule.scope.region_label ?? rule.scope.region;
-  if (label.startsWith('北京')) return '北京';
-  if (label.startsWith('上海')) return '上海';
-  if (label.startsWith('广东') || label.startsWith('深圳') || label.startsWith('广州') || rule.scope.region.startsWith('CN-GD')) return '广东';
-  if (label.startsWith('江苏') || label.startsWith('苏州') || rule.scope.region.startsWith('CN-JS')) return '江苏';
-  if (label.startsWith('浙江') || rule.scope.region.startsWith('CN-ZJ')) return '浙江';
-  if (label.startsWith('辽宁') || rule.scope.region.startsWith('CN-LN')) return '辽宁';
-  if (label.startsWith('黑龙江') || rule.scope.region.startsWith('CN-HL')) return '黑龙江';
-  return label;
+  return extractProvinceName(rule.scope.region_label, rule.scope.region);
 }
 
 const allRules = getAllRules();
@@ -75,8 +73,23 @@ const groups: Array<{
   },
 ];
 
-const regionalItems = groups.find((g) => g.key === 'regional')?.items ?? [];
-const provinces = Array.from(new Set(regionalItems.map(normalizeProvince)));
+const regionalItems = (groups.find((g) => g.key === 'regional')?.items ?? [])
+  .slice()
+  .sort((a, b) => {
+    const pa = getProvinceOrderIndex(normalizeProvince(a));
+    const pb = getProvinceOrderIndex(normalizeProvince(b));
+    if (pa !== pb) return pa - pb;
+    return a.name.localeCompare(b.name, 'zh-CN');
+  });
+const regionalGroup = groups.find((g) => g.key === 'regional');
+if (regionalGroup) regionalGroup.items = regionalItems;
+const provinces = PROVINCE_ORDER.filter((p) => regionalItems.some((r) => normalizeProvince(r) === p));
+const coveredProvinceSet = new Set(regionalItems.map(normalizeProvince));
+const firstRuleByProvince = new Map<string, PhotoRule>();
+for (const r of regionalItems) {
+  const p = normalizeProvince(r);
+  if (!firstRuleByProvince.has(p)) firstRuleByProvince.set(p, r);
+}
 
 const FILTER_TABS: Array<{ key: 'all' | GroupKey; label: string; count: number }> = [
   { key: 'all', label: '全部', count: allRules.length },
@@ -311,6 +324,67 @@ function buildSearchText(rule: PhotoRule): string {
         前往自定义规格
       </a>
     </div>
+
+    <!-- All 31 Provincial Official Exam Portals Directory -->
+    <section class="mt-12 border-t border-hairline pt-8">
+      <div class="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <h2 class="text-base font-medium text-ink">全国 31 省（区、市）官方考试门户</h2>
+          <p class="mt-1 text-xs text-ink-secondary">
+            已直接收录具体规格公告的省份标有「已收录官方规格」，点击可查看；其余省份提供官方人事考试 / 教育考试门户入口，方便直接核对当年度公告原文。
+          </p>
+        </div>
+        <span class="text-xs text-ink-muted">
+          已收录 {coveredProvinceSet.size} / {PROVINCE_PORTALS.length} 个省级地区
+        </span>
+      </div>
+
+      <div class="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        {PROVINCE_PORTALS.map((portal) => {
+          const covered = coveredProvinceSet.has(portal.province);
+          const rule = firstRuleByProvince.get(portal.province);
+          return (
+            <div class="flex items-center justify-between gap-2 rounded-xl border border-hairline bg-surface px-3.5 py-2.5">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-medium text-ink">{portal.province}</span>
+                  {covered && rule ? (
+                    <span class="rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-medium text-success">
+                      已收录
+                    </span>
+                  ) : (
+                    <span class="rounded bg-subtle px-1.5 py-0.5 text-[10px] text-ink-muted">
+                      门户入口
+                    </span>
+                  )}
+                </div>
+                <p class="mt-0.5 truncate text-[11px] text-ink-secondary">
+                  {portal.portalName}
+                </p>
+              </div>
+              <div class="flex shrink-0 items-center gap-2 text-[11px]">
+                {covered && rule && (
+                  <a
+                    href={`/exams/${rule.id}/`}
+                    class="font-medium text-primary hover:underline"
+                  >
+                    规格
+                  </a>
+                )}
+                <a
+                  href={portal.portalUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-ink-secondary hover:text-primary hover:underline"
+                >
+                  官网 ↗
+                </a>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </section>
   </main>
 
   <SiteFooter />

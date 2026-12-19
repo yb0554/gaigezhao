@@ -1,0 +1,45 @@
+{
+  "id": "gansu-gaj-2026",
+  "scene": "exam",
+  "name": "甘肃省公安机关人民警察特殊职位招录考试",
+  "aliases": ["甘肃公安招录", "甘肃公务员"],
+  "authority": "甘肃组工网 / 甘肃省公安厅",
+  "scope": {
+    "year": 2026,
+    "region": "CN-GS",
+    "region_label": "甘肃省"
+  },
+  "flow": "official_tool",
+  "status": "verified",
+  "valid_from": null,
+  "valid_until": null,
+  "requirements": {
+    "pixels": {
+      "level": "H",
+      "min": [295, 413],
+      "no_upscale": true,
+      "note": "以“考生报名照片处理工具”审核结果为准"
+    },
+    "format": {
+      "level": "H",
+      "any_of": ["jpeg"]
+    },
+    "official_tool": {
+      "level": "P",
+      "name": "考生报名照片处理工具",
+      "platform": "windows",
+      "note": "上传经“考生报名照片处理工具”软件审核并自动生成的照片"
+    }
+  },
+  "sources": [
+    {
+      "title": "2026年度甘肃省公安机关人民警察特殊职位招录考试公告",
+      "url": "http://www.gszg.gov.cn/20261029/fef57d795ab8435285047d8d1394f3f9/c.html",
+      "publisher": "甘肃组工网",
+      "published": "2026-10-29",
+      "checked": "2026-12-19",
+      "credibility": "official_regional"
+    }
+  ],
+  "unverified": []
+}

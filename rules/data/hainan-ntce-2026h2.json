@@ -1,0 +1,55 @@
+{
+  "id": "hainan-ntce-2026h2",
+  "scene": "exam",
+  "name": "海南省2026年下半年中小学教师资格考试",
+  "aliases": ["海南教资", "海南教师资格证"],
+  "authority": "海南省考试局",
+  "scope": {
+    "year": 2026,
+    "region": "CN-HI",
+    "region_label": "海南省",
+    "batch": "下半年"
+  },
+  "flow": "direct_upload",
+  "status": "verified",
+  "valid_from": null,
+  "valid_until": null,
+  "requirements": {
+    "bytes": {
+      "level": "H",
+      "raw": "不大于200K",
+      "max": 200000
+    },
+    "format": {
+      "level": "H",
+      "any_of": ["jpeg"]
+    },
+    "background": {
+      "level": "V",
+      "any_of": ["white"]
+    },
+    "recency": {
+      "level": "A",
+      "months": 6
+    },
+    "composition": {
+      "level": "V",
+      "notes": [
+        "显示头部和肩的上部",
+        "看到额头及两耳轮廓",
+        "不允许戴帽子、头巾、发带、墨镜"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "title": "海南省2026年下半年中小学教师资格考试报名公告",
+      "url": "https://ea.hainan.gov.cn/ywdt/shks/202610/t20261022_4165729.html",
+      "publisher": "海南省考试局",
+      "published": "2026-10-22",
+      "checked": "2026-12-19",
+      "credibility": "official_regional"
+    }
+  ],
+  "unverified": []
+}

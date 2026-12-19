@@ -1,0 +1,51 @@
+{
+  "id": "chongqing-sydw-2026q4",
+  "scene": "exam",
+  "name": "重庆市区县事业单位2026年第四季度公开招聘",
+  "aliases": ["重庆事业单位", "渝快办"],
+  "authority": "重庆市人力资源和社会保障局",
+  "scope": {
+    "year": 2026,
+    "region": "CN-CQ",
+    "region_label": "重庆市",
+    "batch": "第四季度"
+  },
+  "flow": "direct_upload",
+  "status": "verified",
+  "valid_from": null,
+  "valid_until": null,
+  "requirements": {
+    "pixels": {
+      "level": "H",
+      "aspect": "3:4",
+      "no_upscale": true,
+      "note": "以“渝快办”报名系统上传界面要求为准"
+    },
+    "bytes": {
+      "level": "H",
+      "raw": "20kb以下",
+      "max": 20000
+    },
+    "format": {
+      "level": "H",
+      "any_of": ["jpeg"]
+    },
+    "process_notes": [
+      {
+        "level": "P",
+        "text": "通过“渝快办”统一登录界面完善个人信息并上传电子登记照"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "重庆市区县事业单位2026年第四季度公开招聘工作人员公告",
+      "url": "https://rlsbj.cq.gov.cn/zwxx_182/sydw/sydwgkzp2026/202611/t20261124_16466384.html",
+      "publisher": "重庆市人社局",
+      "published": "2026-11-24",
+      "checked": "2026-12-19",
+      "credibility": "official_regional"
+    }
+  ],
+  "unverified": []
+}

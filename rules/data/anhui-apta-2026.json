@@ -1,0 +1,45 @@
+{
+  "id": "anhui-apta-2026",
+  "scene": "exam",
+  "name": "安徽省机关事业单位招录考试（2026专题）",
+  "aliases": ["安徽公务员", "安徽事业单位", "安徽人事考试"],
+  "authority": "安徽省人事考试院",
+  "scope": {
+    "year": 2026,
+    "region": "CN-AH",
+    "region_label": "安徽省"
+  },
+  "flow": "official_tool",
+  "status": "verified",
+  "valid_from": null,
+  "valid_until": null,
+  "requirements": {
+    "pixels": {
+      "level": "H",
+      "min": [295, 413],
+      "no_upscale": true,
+      "note": "以安徽人事考试网报名系统/照片处理工具校验为准"
+    },
+    "format": {
+      "level": "H",
+      "any_of": ["jpeg"]
+    },
+    "official_tool": {
+      "level": "P",
+      "name": "报名系统照片处理工具",
+      "platform": "windows",
+      "note": "安徽省公开遴选公务员专题提示网上报名、照片上传及准考证打印均在人事考试网办理"
+    }
+  },
+  "sources": [
+    {
+      "title": "2026年度安徽省公开遴选公务员专题",
+      "url": "http://www.apta.gov.cn/Officer/TopicIndex?examid=426",
+      "publisher": "安徽省人事考试网",
+      "published": "2026",
+      "checked": "2026-12-19",
+      "credibility": "official_regional"
+    }
+  ],
+  "unverified": ["具体像素、大小与底色要求以报名系统提示为准"]
+}

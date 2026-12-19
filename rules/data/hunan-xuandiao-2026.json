@@ -1,0 +1,50 @@
+{
+  "id": "hunan-xuandiao-2026",
+  "scene": "exam",
+  "name": "湖南省机关事业单位公开选调（2026年样本）",
+  "aliases": ["湖南选调", "湖南事业单位"],
+  "authority": "湖南省人力资源和社会保障厅",
+  "scope": {
+    "year": 2026,
+    "region": "CN-HN",
+    "region_label": "湖南省",
+    "applies_to": "公开选调（湖南工商大学公告样本）"
+  },
+  "flow": "direct_upload",
+  "status": "verified",
+  "valid_from": null,
+  "valid_until": null,
+  "requirements": {
+    "pixels": {
+      "level": "H",
+      "aspect": "35:49",
+      "no_upscale": true,
+      "note": "2寸 35×49mm"
+    },
+    "bytes": {
+      "level": "H",
+      "raw": "50KB以下",
+      "max": 50000
+    },
+    "format": {
+      "level": "H",
+      "any_of": ["jpeg"]
+    },
+    "background": {
+      "level": "V",
+      "any_of": ["blue"],
+      "note": "蓝底"
+    }
+  },
+  "sources": [
+    {
+      "title": "湖南工商大学2026年公开选调工作人员公告",
+      "url": "https://rst.hunan.gov.cn/rst/xxgk/zpzl/gkxd/202609/t20260922_34070173.html",
+      "publisher": "湖南省人社厅",
+      "published": "2026-09-22",
+      "checked": "2026-12-19",
+      "credibility": "official_regional"
+    }
+  ],
+  "unverified": []
+}

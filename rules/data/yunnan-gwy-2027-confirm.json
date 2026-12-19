@@ -1,0 +1,46 @@
+{
+  "id": "yunnan-gwy-2027-confirm",
+  "scene": "exam",
+  "name": "国考云南考区报名确认（2027年度）",
+  "aliases": ["云南国考", "云南公务员"],
+  "authority": "云南省人力资源和社会保障厅",
+  "scope": {
+    "year": 2027,
+    "region": "CN-YN",
+    "region_label": "云南省",
+    "batch": "报名确认"
+  },
+  "flow": "official_tool",
+  "status": "verified",
+  "valid_from": null,
+  "valid_until": null,
+  "requirements": {
+    "pixels": {
+      "level": "H",
+      "min": [295, 413],
+      "no_upscale": true,
+      "note": "上传经“照片处理工具”处理的本人近期免冠正面电子证件照"
+    },
+    "format": {
+      "level": "H",
+      "any_of": ["jpeg"]
+    },
+    "official_tool": {
+      "level": "P",
+      "name": "照片处理工具",
+      "platform": "windows",
+      "note": "按国考报名确认及准考证打印系统要求使用照片处理工具"
+    }
+  },
+  "sources": [
+    {
+      "title": "中央机关及其直属机构2027年度考试录用公务员云南考区报考者报名确认须知",
+      "url": "https://hrss.yn.gov.cn/gsgg/rsks/gwyks/202610/t20261029_4376217.html",
+      "publisher": "云南省人社厅",
+      "published": "2026-10-29",
+      "checked": "2026-12-19",
+      "credibility": "official_regional"
+    }
+  ],
+  "unverified": []
+}

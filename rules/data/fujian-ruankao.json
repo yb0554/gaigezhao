@@ -1,0 +1,54 @@
+{
+  "id": "fujian-ruankao",
+  "scene": "exam",
+  "name": "福建省软考报名（计算机技术与软件专业技术资格）",
+  "aliases": ["福建软考", "福建软考报名"],
+  "authority": "福建省工业和信息化厅",
+  "scope": {
+    "year": 2021,
+    "region": "CN-FJ",
+    "region_label": "福建省"
+  },
+  "flow": "official_tool",
+  "status": "verified",
+  "valid_from": null,
+  "valid_until": null,
+  "requirements": {
+    "pixels": {
+      "level": "H",
+      "min": [295, 413],
+      "no_upscale": true,
+      "note": "大于 295×413 像素，禁止手机拍摄照片"
+    },
+    "bytes": {
+      "level": "H",
+      "raw": "大于30K，转换后约10K",
+      "min": 30720
+    },
+    "format": {
+      "level": "H",
+      "any_of": ["jpeg"]
+    },
+    "background": {
+      "level": "V",
+      "any_of": ["white"]
+    },
+    "official_tool": {
+      "level": "P",
+      "name": "照片验证工具",
+      "platform": "windows",
+      "note": "报名页面下载照片验证工具软件处理后再上传审核通过的照片"
+    }
+  },
+  "sources": [
+    {
+      "title": "软考报名照片有什么要求？怎样上传照片？",
+      "url": "https://gxt.fujian.gov.cn/zwgk/ztjj/fjrkzl/ksfw/jlhd/202107/t20210709_5644338.htm",
+      "publisher": "福建省工信厅",
+      "published": "2021-07-09",
+      "checked": "2026-12-19",
+      "credibility": "official_regional"
+    }
+  ],
+  "unverified": []
+}

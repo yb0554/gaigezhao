@@ -1,0 +1,46 @@
+{
+  "id": "neimenggu-rsks-tool",
+  "scene": "exam",
+  "name": "内蒙古人事考试报名照片处理工具",
+  "aliases": ["内蒙古公务员", "内蒙古事业单位", "内蒙古人事考试"],
+  "authority": "内蒙古人事考试信息网",
+  "scope": {
+    "year": null,
+    "region": "CN-NM",
+    "region_label": "内蒙古"
+  },
+  "flow": "official_tool",
+  "status": "verified",
+  "valid_from": null,
+  "valid_until": null,
+  "requirements": {
+    "pixels": {
+      "level": "H",
+      "min": [295, 413],
+      "no_upscale": true,
+      "note": "以报名照片处理工具处理通过为准"
+    },
+    "format": {
+      "level": "H",
+      "any_of": ["jpeg"]
+    },
+    "official_tool": {
+      "level": "P",
+      "name": "报名照片处理工具",
+      "platform": "windows",
+      "url": "http://www.impta.com.cn/ziyuanxiazai/2014618160854.asp",
+      "note": "注册报名前须使用报名照片处理工具处理，通过后方可上传"
+    }
+  },
+  "sources": [
+    {
+      "title": "报名照片处理工具使用说明（照片工具下载）",
+      "url": "http://www.impta.com.cn/ziyuanxiazai/2014618160854.asp",
+      "publisher": "内蒙古人事考试信息网",
+      "published": "2014-06-18",
+      "checked": "2026-12-19",
+      "credibility": "official_regional"
+    }
+  ],
+  "unverified": []
+}

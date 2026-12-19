@@ -1,0 +1,46 @@
+{
+  "id": "shanxi-rsks-tool",
+  "scene": "exam",
+  "name": "山西省人事考试照片处理工具",
+  "aliases": ["山西公务员", "山西省考", "山西人事考试"],
+  "authority": "山西省人事考试中心",
+  "scope": {
+    "year": null,
+    "region": "CN-SX",
+    "region_label": "山西省"
+  },
+  "flow": "official_tool",
+  "status": "verified",
+  "valid_from": null,
+  "valid_until": null,
+  "requirements": {
+    "pixels": {
+      "level": "H",
+      "min": [295, 413],
+      "no_upscale": true,
+      "note": "使用山西人事考试专栏提供的照片处理工具处理源照片"
+    },
+    "format": {
+      "level": "H",
+      "any_of": ["jpeg"]
+    },
+    "official_tool": {
+      "level": "P",
+      "name": "公务员/专业技术人员照片处理工具",
+      "platform": "windows",
+      "url": "https://rst.shanxi.gov.cn/rsks/xzzx/gwyks_773/201905/t20190508_2910210.shtml",
+      "note": "山西人事考试专栏提供公务员类与专业技术人员照片处理工具下载"
+    }
+  },
+  "sources": [
+    {
+      "title": "公务员类照片处理工具 / 专业技术人员考试照片处理工具",
+      "url": "https://rst.shanxi.gov.cn/rsks/xzzx/gwyks_773/201905/t20190508_2910210.shtml",
+      "publisher": "山西人事考试专栏",
+      "published": "2019-05-08",
+      "checked": "2026-12-19",
+      "credibility": "official_regional"
+    }
+  ],
+  "unverified": []
+}

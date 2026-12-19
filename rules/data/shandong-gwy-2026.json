@@ -1,0 +1,49 @@
+{
+  "id": "shandong-gwy-2026",
+  "scene": "exam",
+  "name": "山东省省级机关考试录用公务员",
+  "aliases": ["山东省考", "山东公务员"],
+  "authority": "山东省公务员局 / 山东人事考试信息网",
+  "scope": {
+    "year": 2026,
+    "region": "CN-SD",
+    "region_label": "山东省"
+  },
+  "flow": "official_tool",
+  "status": "verified",
+  "valid_from": null,
+  "valid_until": null,
+  "requirements": {
+    "pixels": {
+      "level": "H",
+      "min": [295, 413],
+      "no_upscale": true,
+      "note": "以报名平台照片处理工具实际输出为准"
+    },
+    "format": {
+      "level": "H",
+      "any_of": ["jpeg"]
+    },
+    "no_retouch": {
+      "level": "A",
+      "note": "不得美化、修饰"
+    },
+    "official_tool": {
+      "level": "P",
+      "name": "报名平台照片处理工具",
+      "platform": "windows",
+      "note": "上传照片前必须先下载报名平台提供的照片处理工具并处理保存"
+    }
+  },
+  "sources": [
+    {
+      "title": "2026年度山东省省级机关及其直属机构考试录用公务员网上报名须知",
+      "url": "http://hrss.shandong.gov.cn/rsks/articles/ch03577/202511/101d712c-d68b-4ef8-b240-9fd37c9819e5.shtml",
+      "publisher": "山东人事考试信息网",
+      "published": "2025-11",
+      "checked": "2026-12-19",
+      "credibility": "official_regional"
+    }
+  ],
+  "unverified": ["具体像素与文件大小以报名平台照片处理工具实际校验为准"]
+}

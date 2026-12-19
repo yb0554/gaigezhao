@@ -8,39 +8,54 @@ import {
 } from '../src/rules/index';
 
 const EXPECTED_IDS = [
+  'anhui-apta-2026',
   'cet-neea-general',
+  'chongqing-sydw-2026q4',
   'cpa-2026-national',
   'cpta-professional-national',
   'driver-license-beijing',
   'fakao-2026-national',
+  'fujian-ruankao',
+  'gansu-gaj-2026',
   'general-1inch',
   'general-2inch',
   'general-small-1inch',
   'gre-ets-international',
   'guangdong-gwy-rsks',
+  'guangxi-xf-2026',
   'guangzhou-shebaoka',
   'gwy-2027-central-confirm',
+  'hainan-ntce-2026h2',
+  'hainan-zhongkao-2025',
+  'henan-erzaojia-2026',
+  'hunan-xuandiao-2026',
   'ielts-neea-international',
   'kaoyan-chsi-national',
   'kjzc-mof-current',
   'liaoning-erjian-rsks',
   'ncre-2025h1-shenzhen',
+  'neimenggu-rsks-tool',
+  'ningxia-linxuan-2024',
   'ntce-2026h2-hlj',
   'psc-202605-shanghai',
   'ruankao-national',
+  'shandong-gwy-2026',
+  'shandong-xf-2026',
+  'shanxi-rsks-tool',
   'shenzhen-rsks-tool',
   'suzhou-sydw-2026-jiangsu',
   'tax-2026-national',
   'toefl-ets-international',
   'weisheng-21wecan-national',
   'yishi-nmec-current',
+  'yunnan-gwy-2027-confirm',
   'zhejiang-gwy-zjks',
 ];
 
 describe('rules loader and queries', () => {
-  it('loads all 27 rules statically', () => {
+  it('loads all 42 rules statically', () => {
     const rules = getAllRules();
-    expect(rules).toHaveLength(27);
+    expect(rules).toHaveLength(42);
     expect(rules.map((r) => r.id)).toEqual(EXPECTED_IDS);
   });
 
@@ -69,7 +84,10 @@ describe('rules loader and queries', () => {
     expect(byAlias.map((r) => r.id)).toEqual(['cpa-2026-national']);
 
     const byAliasChinese = searchRules('国考');
-    expect(byAliasChinese.map((r) => r.id)).toEqual(['gwy-2027-central-confirm']);
+    expect(byAliasChinese.map((r) => r.id)).toEqual([
+      'gwy-2027-central-confirm',
+      'yunnan-gwy-2027-confirm',
+    ]);
 
     const generalOnly = searchRules('', 'general');
     expect(generalOnly.map((r) => r.id)).toEqual([

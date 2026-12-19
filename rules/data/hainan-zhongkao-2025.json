@@ -1,0 +1,46 @@
+{
+  "id": "hainan-zhongkao-2025",
+  "scene": "exam",
+  "name": "海南省初中学业水平考试单报生报名",
+  "aliases": ["海南中考", "中考单报生"],
+  "authority": "海南省考试局",
+  "scope": {
+    "year": 2025,
+    "region": "CN-HI",
+    "region_label": "海南省",
+    "batch": "单报生"
+  },
+  "flow": "direct_upload",
+  "status": "verified",
+  "valid_from": null,
+  "valid_until": null,
+  "requirements": {
+    "pixels": {
+      "level": "H",
+      "exact": [225, 300],
+      "no_upscale": true,
+      "note": "原文：300像素（高）*225像素（宽）"
+    },
+    "bytes": {
+      "level": "H",
+      "raw": "10KB-100KB",
+      "min": 10240,
+      "max": 100000
+    },
+    "format": {
+      "level": "H",
+      "any_of": ["jpeg"]
+    }
+  },
+  "sources": [
+    {
+      "title": "海南省考试局关于做好2025年初中学业水平考试单报生报名工作的通知",
+      "url": "https://ea.hainan.gov.cn/ywdt/mtpj/202502/t20250219_3818646.html",
+      "publisher": "海南省考试局",
+      "published": "2025-02-19",
+      "checked": "2026-12-19",
+      "credibility": "official_regional"
+    }
+  ],
+  "unverified": []
+}

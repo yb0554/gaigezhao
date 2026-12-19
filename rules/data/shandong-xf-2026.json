@@ -1,0 +1,50 @@
+{
+  "id": "shandong-xf-2026",
+  "scene": "exam",
+  "name": "山东省一级注册消防工程师资格考试",
+  "aliases": ["山东消防工程师", "一级注册消防工程师"],
+  "authority": "山东人事考试信息网",
+  "scope": {
+    "year": 2026,
+    "region": "CN-SD",
+    "region_label": "山东省"
+  },
+  "flow": "official_tool",
+  "status": "verified",
+  "valid_from": null,
+  "valid_until": null,
+  "requirements": {
+    "pixels": {
+      "level": "H",
+      "min": [295, 413],
+      "no_upscale": true,
+      "note": "近期彩色标准1寸半身免冠证件照"
+    },
+    "format": {
+      "level": "H",
+      "any_of": ["jpeg"]
+    },
+    "background": {
+      "level": "V",
+      "any_of": ["white"],
+      "note": "白色背景"
+    },
+    "official_tool": {
+      "level": "P",
+      "name": "照片审核处理工具",
+      "platform": "windows",
+      "note": "上传照片前应使用照片审核处理工具处理通过后方可上传"
+    }
+  },
+  "sources": [
+    {
+      "title": "2026年度一级注册消防工程师资格考试报考须知",
+      "url": "http://hrss.shandong.gov.cn/rsks/articles/ch03528/202608/77878905-227e-454d-b318-2f01019daebf.shtml",
+      "publisher": "山东人事考试信息网",
+      "published": "2026-08",
+      "checked": "2026-12-19",
+      "credibility": "official_regional"
+    }
+  ],
+  "unverified": []
+}
