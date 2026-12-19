@@ -1,0 +1,54 @@
+{
+  "id": "xizang-ntce-2025h2",
+  "scene": "exam",
+  "name": "西藏自治区中小学教师资格考试（面试）",
+  "aliases": ["西藏教资", "西藏教师资格证"],
+  "authority": "西藏自治区教育考试院",
+  "scope": {
+    "year": 2025,
+    "region": "CN-XZ",
+    "region_label": "西藏",
+    "batch": "下半年面试"
+  },
+  "flow": "direct_upload",
+  "status": "verified",
+  "valid_from": null,
+  "valid_until": null,
+  "requirements": {
+    "bytes": {
+      "level": "H",
+      "raw": "200K以内",
+      "max": 200000
+    },
+    "format": {
+      "level": "H",
+      "any_of": ["jpeg"]
+    },
+    "background": {
+      "level": "V",
+      "any_of": ["white"]
+    },
+    "recency": {
+      "level": "A",
+      "months": 6
+    },
+    "composition": {
+      "level": "V",
+      "notes": [
+        "只显示考生头部和肩的上部",
+        "不允许戴帽子、头巾、发带、墨镜"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "title": "西藏中小学教师资格考试（面试）报名公告（拉萨市转发）",
+      "url": "https://lasa.gov.cn/lasa/jyxx/202510/dd71ae33033c4108844ee2fade17ecca.shtml",
+      "publisher": "拉萨市人民政府网",
+      "published": "2025-10",
+      "checked": "2026-12-19",
+      "credibility": "official_regional"
+    }
+  ],
+  "unverified": ["2026年最新公告与固定像素尺寸待核实"]
+}

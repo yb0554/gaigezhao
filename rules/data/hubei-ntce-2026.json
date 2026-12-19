@@ -1,0 +1,54 @@
+{
+  "id": "hubei-ntce-2026",
+  "scene": "exam",
+  "name": "湖北省中小学教师资格考试（2026）",
+  "aliases": ["湖北教资", "湖北教师资格证"],
+  "authority": "湖北省教育考试院",
+  "scope": {
+    "year": 2026,
+    "region": "CN-HB",
+    "region_label": "湖北省"
+  },
+  "flow": "direct_upload",
+  "status": "verified",
+  "valid_from": null,
+  "valid_until": null,
+  "requirements": {
+    "bytes": {
+      "level": "H",
+      "raw": "不大于200K",
+      "max": 200000
+    },
+    "format": {
+      "level": "H",
+      "any_of": ["jpeg"]
+    },
+    "background": {
+      "level": "V",
+      "any_of": ["white"]
+    },
+    "recency": {
+      "level": "A",
+      "months": 6
+    },
+    "composition": {
+      "level": "V",
+      "notes": [
+        "显示考生头部和肩的上部",
+        "不允许戴帽子、头巾、发带、墨镜",
+        "不得为大头照、半身照、生活照"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "title": "湖北省2026年中小学教师资格考试报名公告",
+      "url": "https://www.hbea.edu.cn/html/2026-06/15957.html",
+      "publisher": "湖北省教育考试院",
+      "published": "2026-06",
+      "checked": "2026-12-19",
+      "credibility": "official_regional"
+    }
+  ],
+  "unverified": ["公告链接存在访问限流，后续月度巡检需复核固定链接；像素尺寸以系统裁剪框为准"]
+}

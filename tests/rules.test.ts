@@ -9,6 +9,7 @@ import {
 
 const EXPECTED_IDS = [
   'anhui-apta-2026',
+  'beijing-ntce-2026',
   'cet-neea-general',
   'chongqing-sydw-2026q4',
   'cpa-2026-national',
@@ -28,8 +29,10 @@ const EXPECTED_IDS = [
   'hainan-ntce-2026h2',
   'hainan-zhongkao-2025',
   'henan-erzaojia-2026',
+  'hubei-ntce-2026',
   'hunan-xuandiao-2026',
   'ielts-neea-international',
+  'jilin-sydw-2026',
   'kaoyan-chsi-national',
   'kjzc-mof-current',
   'liaoning-erjian-rsks',
@@ -39,23 +42,26 @@ const EXPECTED_IDS = [
   'ntce-2026h2-hlj',
   'psc-202605-shanghai',
   'ruankao-national',
+  'shaanxi-ntce-2026h2',
   'shandong-gwy-2026',
   'shandong-xf-2026',
   'shanxi-rsks-tool',
   'shenzhen-rsks-tool',
+  'sichuan-ntce-2026h2',
   'suzhou-sydw-2026-jiangsu',
   'tax-2026-national',
   'toefl-ets-international',
   'weisheng-21wecan-national',
+  'xizang-ntce-2025h2',
   'yishi-nmec-current',
   'yunnan-gwy-2027-confirm',
   'zhejiang-gwy-zjks',
 ];
 
 describe('rules loader and queries', () => {
-  it('loads all 42 rules statically', () => {
+  it('loads all 48 rules statically', () => {
     const rules = getAllRules();
-    expect(rules).toHaveLength(42);
+    expect(rules).toHaveLength(48);
     expect(rules.map((r) => r.id)).toEqual(EXPECTED_IDS);
   });
 

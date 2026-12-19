@@ -1,0 +1,43 @@
+{
+  "id": "jilin-sydw-2026",
+  "scene": "exam",
+  "name": "吉林省省直事业单位公开招聘（2026）",
+  "aliases": ["吉林事业单位", "吉林招聘", "吉林人事考试"],
+  "authority": "吉林省人力资源和社会保障厅",
+  "scope": {
+    "year": 2026,
+    "region": "CN-JL",
+    "region_label": "吉林省"
+  },
+  "flow": "official_tool",
+  "status": "verified",
+  "valid_from": null,
+  "valid_until": null,
+  "requirements": {
+    "format": {
+      "level": "H",
+      "any_of": ["jpeg"]
+    },
+    "recency": {
+      "level": "A",
+      "months": 6
+    },
+    "official_tool": {
+      "level": "P",
+      "name": "全国人事考试服务平台照片处理工具",
+      "platform": "windows",
+      "note": "上传照片务必使用报名服务平台提供的照片处理工具进行处理"
+    }
+  },
+  "sources": [
+    {
+      "title": "2026年吉林省省直事业单位公开招聘公告",
+      "url": "https://hrss.jl.gov.cn/gg/202609/t20260907_9702080.html",
+      "publisher": "吉林省人社厅",
+      "published": "2026-09-07",
+      "checked": "2026-12-19",
+      "credibility": "official_regional"
+    }
+  ],
+  "unverified": ["具体像素、字节上下限与底色要求以全国人事考试服务平台工具提示为准"]
+}

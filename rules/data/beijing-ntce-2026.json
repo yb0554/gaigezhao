@@ -1,0 +1,58 @@
+{
+  "id": "beijing-ntce-2026",
+  "scene": "exam",
+  "name": "北京市中小学教师资格考试（2026）",
+  "aliases": ["北京教资", "北京教师资格证"],
+  "authority": "北京市教育委员会 / 北京市教师资格网",
+  "scope": {
+    "year": 2026,
+    "region": "CN-BJ",
+    "region_label": "北京市"
+  },
+  "flow": "direct_upload",
+  "status": "verified",
+  "valid_from": null,
+  "valid_until": null,
+  "requirements": {
+    "bytes": {
+      "level": "H",
+      "raw": "不大于200K",
+      "max": 200000
+    },
+    "format": {
+      "level": "H",
+      "any_of": ["jpeg"]
+    },
+    "background": {
+      "level": "V",
+      "any_of": ["white"]
+    },
+    "recency": {
+      "level": "A",
+      "months": 6
+    },
+    "no_retouch": {
+      "level": "A",
+      "note": "不得进行美颜、使用特效，不得使用翻拍照片"
+    },
+    "composition": {
+      "level": "V",
+      "notes": [
+        "显示考生头部和肩的上部",
+        "不允许戴帽子、头巾、发带、墨镜",
+        "不得为大头照、半身照、生活照"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "title": "北京市2026年上半年中小学教师资格考试（面试）报名公告",
+      "url": "https://www.beijing.gov.cn/zhengce/zhengcefagui/202604/t20260407_4575254.html",
+      "publisher": "北京市人民政府门户网站",
+      "published": "2026-03-30",
+      "checked": "2026-12-19",
+      "credibility": "official_regional"
+    }
+  ],
+  "unverified": ["报名系统未在公告正文写明固定像素尺寸"]
+}

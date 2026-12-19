@@ -1,0 +1,58 @@
+{
+  "id": "sichuan-ntce-2026h2",
+  "scene": "exam",
+  "name": "四川省中小学教师资格考试（2026下半年笔试）",
+  "aliases": ["四川教资", "四川教师资格证"],
+  "authority": "四川省教育考试院",
+  "scope": {
+    "year": 2026,
+    "region": "CN-SC",
+    "region_label": "四川省",
+    "batch": "下半年笔试"
+  },
+  "flow": "direct_upload",
+  "status": "verified",
+  "valid_from": null,
+  "valid_until": null,
+  "requirements": {
+    "bytes": {
+      "level": "H",
+      "raw": "不大于200K",
+      "max": 200000
+    },
+    "format": {
+      "level": "H",
+      "any_of": ["jpeg"]
+    },
+    "background": {
+      "level": "V",
+      "any_of": ["white"]
+    },
+    "recency": {
+      "level": "A",
+      "months": 6
+    },
+    "no_retouch": {
+      "level": "A",
+      "note": "不得经过特殊处理（PS）、不得用生活照或其他非正规照片"
+    },
+    "composition": {
+      "level": "V",
+      "notes": [
+        "完整显示考生头部和双肩",
+        "不允许戴帽子、头巾、发带、墨镜"
+      ]
+    }
+  },
+  "sources": [
+    {
+      "title": "四川省2026年下半年中小学教师资格考试（笔试）报名公告",
+      "url": "https://www.sceea.cn/Html/202606/Newsdetail_4850.html",
+      "publisher": "四川省教育考试院",
+      "published": "2026-06-24",
+      "checked": "2026-12-19",
+      "credibility": "official_regional"
+    }
+  ],
+  "unverified": ["报名公告未写明固定像素尺寸"]
+}
