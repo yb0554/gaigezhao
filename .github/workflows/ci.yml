@@ -1,0 +1,95 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  build-and-audit:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [22, 24]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate rule schemas
+        run: npm run validate:rules
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Build static site
+        run: npm run build
+
+      - name: Audit zero external scripts and stylesheets in dist/**/*.html
+        run: |
+          node --input-type=module -e '
+          import fs from "node:fs";
+          import path from "node:path";
+
+          function walk(dir, out = []) {
+            for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+              const full = path.join(dir, entry.name);
+              if (entry.isDirectory()) walk(full, out);
+              else if (entry.isFile() && entry.name.endsWith(".html")) out.push(full);
+            }
+            return out;
+          }
+
+          const htmlFiles = walk("dist");
+          if (htmlFiles.length === 0) {
+            console.error("FAIL: no HTML files found in dist/");
+            process.exit(1);
+          }
+
+          const violations = [];
+          const extScriptRe = /<script\b[^>]*\bsrc\s*=\s*["\x27]\s*(?:https?:)?\/\/[^"\x27>]+/gi;
+          const extLinkRe = /<link\b[^>]*\bhref\s*=\s*["\x27]\s*(?:https?:)?\/\/[^"\x27>]+/gi;
+
+          for (const file of htmlFiles) {
+            const html = fs.readFileSync(file, "utf8");
+            for (const re of [extScriptRe, extLinkRe]) {
+              re.lastIndex = 0;
+              let match;
+              while ((match = re.exec(html)) !== null) {
+                violations.push(`${file}: ${match[0]}`);
+              }
+            }
+          }
+
+          if (violations.length > 0) {
+            console.error("FAIL: external <script src> or <link href> detected:");
+            for (const v of violations) console.error("  -", v);
+            process.exit(1);
+          }
+
+          console.log(`OK: audited ${htmlFiles.length} HTML files in dist/ with 0 external script/link references.`);
+          '
+
+      - name: Generate dist/SHA256SUMS.txt
+        run: |
+          rm -f dist/SHA256SUMS.txt
+          (cd dist && find . -type f ! -name 'SHA256SUMS.txt' -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > SHA256SUMS.txt)
+          head -n 20 dist/SHA256SUMS.txt
+
+      - name: Upload SHA256SUMS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist-sha256sums-node-${{ matrix.node-version }}
+          path: dist/SHA256SUMS.txt
+          if-no-files-found: error

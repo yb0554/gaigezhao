@@ -1,0 +1,71 @@
+name: 考试/证件照规则更新反馈
+description: 提交新考试规则线索，或反馈现有规格的年度更新、官方原文与流程变更
+title: "[规则反馈] 考试/场景名称 - 年份与地区"
+labels: ["rule-update"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢帮助校对规则！为确保每条规格准确可溯源，请务必提供**官方机构原文链接**，不要提交第三方培训机构或论坛转述页面。
+
+  - type: input
+    id: exam_name
+    attributes:
+      label: 考试 / 场景名称
+      description: 请填写官方公告中的完整名称（如：注册会计师全国统一考试、XX省公务员考试）
+      placeholder: 例如：全国会计专业技术初级资格考试
+    validations:
+      required: true
+
+  - type: input
+    id: year_region
+    attributes:
+      label: 适用年份与地区
+      description: 明确标注年份、考区或省份/地市（切勿将省级考区规定标为“全国通用”）
+      placeholder: 例如：2026年 / 上海市（或：2026年 / 全国统一）
+    validations:
+      required: true
+
+  - type: input
+    id: official_url
+    attributes:
+      label: 官方原文链接（必填）
+      description: 请填写招考机构、人社厅或政务官网的公告 URL（.gov.cn / 官方协会域名等）
+      placeholder: https://...
+    validations:
+      required: true
+
+  - type: textarea
+    id: spec_changes
+    attributes:
+      label: 具体照片规格变更点
+      description: 请列出官方要求中的像素宽高、文件体积（KB）、格式、DPI、底色、近照时间或文件命名要求，以及与现有规则的差异
+      placeholder: |
+        - 像素尺寸：例如 295×413 px
+        - 文件大小：例如 10KB-30KB
+        - 底色与格式：例如 白底 JPG
+        - 变更说明：...
+    validations:
+      required: true
+
+  - type: dropdown
+    id: official_flow
+    attributes:
+      label: 是否为强制官方工具流程（B/C 类）
+      description: 请确认考生能否直接上传处理后的 JPG/PNG，还是必须经过官方工具或现场采集
+      options:
+        - "A 类：网站直接上传照片（direct_upload）"
+        - "B 类：必须使用官方照片审核处理工具（如 Windows .exe 工具，official_tool）"
+        - "B 类：必须使用指定官方 App / 小程序拍摄或处理（official_app）"
+        - "C 类：现场采集或仅认定点相馆检测回执（onsite / receipt）"
+        - "不确定，待核查"
+    validations:
+      required: true
+
+  - type: textarea
+    id: notes_screenshots
+    attributes:
+      label: 备注与截图说明
+      description: 如有报名系统报错截图、官方工具界面截图或公告正文节选，可直接粘贴图片到此处并补充说明
+    validations:
+      required: false
