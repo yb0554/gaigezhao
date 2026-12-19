@@ -4,7 +4,6 @@ import SiteHeader from '../../components/SiteHeader.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
 import {
   getAllRules,
-  isRuleExpired,
   type PhotoRule,
   type RuleBackgroundColor,
   type RuleCredibility,
@@ -23,7 +22,6 @@ interface Props {
 }
 
 const { rule } = Astro.props;
-const expired = isRuleExpired(rule);
 
 const BG_LABEL_MAP: Record<RuleBackgroundColor, string> = {
   white: '白底',
@@ -322,22 +320,10 @@ const jsonLd =
       <span class="font-medium text-gray-900">{rule.name}</span>
     </nav>
 
-    <!-- Prominent Expired Notice -->
-    {expired && (
-      <div
-        role="alert"
-        class="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3.5 text-sm text-warning"
-      >
-        <p class="font-semibold">
-          注意：当前收录的是上年度/历史官方规则，仅供参考，报名前请务必核对最新官方公告。
-        </p>
-        {rule.valid_until && (
-          <p class="mt-1 text-xs text-amber-800">
-            本条规则标注截止参考日期：{rule.valid_until}。如当年已发布新简章，请以最新官方通知为准。
-          </p>
-        )}
-      </div>
-    )}
+    <!-- Calm Reference Notice -->
+    <div class="rounded-xl border border-hairline bg-subtle/60 px-4 py-3 text-xs text-ink-secondary">
+      本页整理自公开官方公告，供备考与照片准备参考；具体要求请以当期官方最新报名公告为准。
+    </div>
 
     <!-- Hero Summary Card -->
     <section class="rounded-xl border border-gray-200 bg-surface p-5 sm:p-7">
@@ -345,20 +331,11 @@ const jsonLd =
         <div>
           <div class="flex flex-wrap items-center gap-2">
             <span
-              class={`inline-flex items-center rounded-md border px-2.5 py-0.5 text-xs font-medium ${flowMeta.cls}`}
+              class={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${flowMeta.cls}`}
             >
               {flowMeta.label}
             </span>
-            {expired ? (
-              <span class="inline-flex items-center rounded-md border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-warning">
-                上年度/已过期
-              </span>
-            ) : (
-              <span class="inline-flex items-center rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-success">
-                已核实规则
-              </span>
-            )}
-            <span class="text-xs text-gray-500">{scopeText}</span>
+            <span class="text-xs text-ink-muted">{scopeText}</span>
           </div>
 
           <h1 class="mt-3 text-2xl font-semibold tracking-tight text-gray-900">
@@ -375,7 +352,7 @@ const jsonLd =
 
         <a
           href={toolLaunchUrl}
-          class="inline-flex shrink-0 items-center justify-center rounded-lg bg-primary px-4 py-2.5 text-xs font-medium text-white shadow-xs transition-colors hover:bg-blue-800"
+          class="inline-flex shrink-0 items-center justify-center rounded-full bg-primary px-5 py-2.5 text-xs font-medium text-white transition-colors hover:bg-primary-hover"
         >
           按此规格立即处理照片 →
         </a>

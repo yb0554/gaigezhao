@@ -3,7 +3,7 @@ const currentPath = Astro.url.pathname;
 
 const navItems = [
   { href: '/', label: '改图工具', match: (p: string) => p === '/' || p.startsWith('/tool') },
-  { href: '/exams/', label: '考试规格库', match: (p: string) => p.startsWith('/exams') },
+  { href: '/exams/', label: '考试规格', match: (p: string) => p.startsWith('/exams') },
   { href: '/guides/', label: '实用指南', match: (p: string) => p.startsWith('/guides') },
   { href: '/privacy', label: '零上传验证', match: (p: string) => p.startsWith('/privacy') },
 ];
@@ -11,12 +11,12 @@ const navItems = [
 const githubUrl = 'https://github.com/gaigezhao/gaigezhao';
 ---
 
-<header class="border-b border-gray-200 bg-surface">
-  <div class="mx-auto max-w-6xl px-4 sm:px-6">
-    <div class="flex h-14 items-center justify-between gap-3">
+<header class="sticky top-0 z-30 border-b border-hairline bg-surface/90 backdrop-blur-md">
+  <div class="mx-auto max-w-5xl px-4 sm:px-6">
+    <div class="flex h-16 items-center justify-between gap-4">
       <a
         href="/"
-        class="inline-flex shrink-0 items-center gap-2.5 text-gray-900 hover:opacity-90"
+        class="inline-flex shrink-0 items-center gap-2.5 text-ink transition-opacity hover:opacity-85"
         aria-label="改个照首页"
       >
         <svg
@@ -30,25 +30,25 @@ const githubUrl = 'https://github.com/gaigezhao/gaigezhao';
             y="2"
             width="24"
             height="24"
-            rx="6"
-            class="fill-blue-50 stroke-primary"
-            stroke-width="1.75"
+            rx="7"
+            class="fill-primary-soft stroke-primary"
+            stroke-width="1.5"
           />
           <path
-            d="M7 10V8.5C7 7.67 7.67 7 8.5 7H10M18 7H19.5C20.33 7 21 7.67 21 8.5V10M21 18V19.5C21 20.33 20.33 21 19.5 21H18M10 21H8.5C7.67 21 7 20.33 7 19.5V18"
+            d="M7.5 10.5V8.75C7.5 8.06 8.06 7.5 8.75 7.5H10.5M17.5 7.5H19.25C19.94 7.5 20.5 8.06 20.5 8.75V10.5M20.5 17.5V19.25C20.5 19.94 19.94 20.5 19.25 20.5H17.5M10.5 20.5H8.75C8.06 20.5 7.5 19.94 7.5 19.25V17.5"
             stroke="currentColor"
-            stroke-width="1.75"
+            stroke-width="1.5"
             stroke-linecap="round"
           />
-          <circle cx="14" cy="12" r="2.25" fill="currentColor" />
+          <circle cx="14" cy="12" r="2.2" fill="currentColor" />
           <path
-            d="M10.2 18.2C10.8 16.4 12.2 15.5 14 15.5C15.8 15.5 17.2 16.4 17.8 18.2"
+            d="M10.4 18.1C11 16.4 12.3 15.6 14 15.6C15.7 15.6 17 16.4 17.6 18.1"
             stroke="currentColor"
-            stroke-width="1.75"
+            stroke-width="1.5"
             stroke-linecap="round"
           />
         </svg>
-        <span class="text-base font-semibold tracking-tight text-gray-900">改个照</span>
+        <span class="text-[17px] font-medium tracking-tight text-ink">改个照</span>
       </a>
 
       <nav class="hidden items-center gap-1 md:flex" aria-label="主导航">
@@ -59,10 +59,10 @@ const githubUrl = 'https://github.com/gaigezhao/gaigezhao';
               href={item.href}
               aria-current={active ? 'page' : undefined}
               class:list={[
-                'rounded-lg px-3 py-1.5 text-sm font-medium transition-colors',
+                'rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors',
                 active
-                  ? 'bg-blue-50 text-primary'
-                  : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900',
+                  ? 'bg-primary-soft text-primary'
+                  : 'text-ink-secondary hover:bg-subtle hover:text-ink',
               ]}
             >
               {item.label}
@@ -75,10 +75,10 @@ const githubUrl = 'https://github.com/gaigezhao/gaigezhao';
         href={githubUrl}
         target="_blank"
         rel="noopener noreferrer"
-        class="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-gray-200 bg-paper px-2.5 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:border-gray-300 hover:bg-gray-100 hover:text-gray-900"
+        class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-hairline bg-surface px-3 py-1.5 text-xs font-medium text-ink-secondary transition-colors hover:border-gray-300 hover:bg-subtle hover:text-ink"
         aria-label="访问 GitHub 开源仓库"
       >
-        <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path
             fill-rule="evenodd"
             clip-rule="evenodd"
@@ -90,7 +90,7 @@ const githubUrl = 'https://github.com/gaigezhao/gaigezhao';
     </div>
 
     <nav
-      class="flex flex-wrap items-center gap-1 border-t border-gray-100 py-2 md:hidden"
+      class="flex flex-wrap items-center gap-1 border-t border-hairline py-2 md:hidden"
       aria-label="移动端主导航"
     >
       {navItems.map((item) => {
@@ -100,10 +100,10 @@ const githubUrl = 'https://github.com/gaigezhao/gaigezhao';
             href={item.href}
             aria-current={active ? 'page' : undefined}
             class:list={[
-              'rounded-md px-2.5 py-1 text-xs font-medium transition-colors',
+              'rounded-full px-3 py-1 text-xs font-medium transition-colors',
               active
-                ? 'bg-blue-50 text-primary'
-                : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900',
+                ? 'bg-primary-soft text-primary'
+                : 'text-ink-secondary hover:bg-subtle hover:text-ink',
             ]}
           >
             {item.label}

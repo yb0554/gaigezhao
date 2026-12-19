@@ -3,29 +3,23 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import PhotoStudio from '../components/PhotoStudio';
-import { getAllRules, isRuleExpired, type PhotoRule, type RuleFlow } from '../rules/index';
+import { getAllRules, type PhotoRule, type RuleFlow } from '../rules/index';
 
 const allRules = getAllRules();
 
-function getFlowBadge(flow: RuleFlow): { label: string; className: string } {
+const nationalRules = allRules.filter((r) => r.scene === 'exam' && r.scope.region === 'national');
+const regionalRules = allRules.filter((r) => r.scene !== 'general' && r.scope.region !== 'national');
+
+function formatFlowLabel(flow: RuleFlow): { label: string; dotClass: string } {
   switch (flow) {
     case 'direct_upload':
-      return {
-        label: '直接上传',
-        className: 'border-emerald-200 bg-emerald-50 text-success',
-      };
+      return { label: '直接上传', dotClass: 'bg-success' };
     case 'official_tool':
-      return {
-        label: '需官方工具预处理',
-        className: 'border-amber-200 bg-amber-50 text-warning',
-      };
+      return { label: '需官方工具预处理', dotClass: 'bg-warning' };
     case 'official_app':
     case 'onsite':
     case 'receipt':
-      return {
-        label: '官方APP/现场',
-        className: 'border-blue-200 bg-blue-50 text-primary',
-      };
+      return { label: '官方 App / 现场', dotClass: 'bg-primary' };
   }
 }
 
@@ -36,15 +30,8 @@ function summarizeSpecs(rule: PhotoRule): string {
   else if (pixels?.min) parts.push(`≥${pixels.min[0]}×${pixels.min[1]} px`);
   if (bytes?.raw) parts.push(bytes.raw);
   if (format?.any_of?.length) parts.push(format.any_of.map((f) => f.toUpperCase()).join('/'));
-  return parts.join(' · ') || '查看官方要求';
+  return parts.join(' · ') || '详见官方公告';
 }
-
-const capabilities = [
-  { label: '精确改像素', desc: '178×220、295×413、413×626 等精确尺寸或像素下限' },
-  { label: '卡准大小区间', desc: '支持上限、下限及区间（如 2–20KB），过低画质自动预警' },
-  { label: '红/白/蓝换底', desc: '纯算法本地换底，不改五官、不误伤白衣领' },
-  { label: '纯本地零上传', desc: '图片全程留在你的设备里，断网照常处理，免费无广告' },
-];
 
 const comparisons = [
   {
@@ -80,7 +67,7 @@ const comparisons = [
     sources: '无',
   },
   {
-    name: '改个照（本站）',
+    name: '改个照',
     csp: '严格阻断外传',
     ads: '0 广告 / 0 统计',
     pricing: '永久免费、免登录',
@@ -99,34 +86,45 @@ const githubUrl = 'https://github.com/gaigezhao/gaigezhao';
 >
   <SiteHeader />
 
-  <main class="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
-    <!-- Compact, clear value header -->
-    <section class="mb-6">
-      <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 class="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">
+  <main class="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
+    <!-- Calm Google / Modern OSS Hero -->
+    <section class="pb-7">
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div class="max-w-2xl">
+          <h1 class="text-2xl font-medium tracking-tight text-ink sm:text-[32px] sm:leading-tight">
             打开就能改好报名照，不上传、不收费
           </h1>
-          <p class="mt-1.5 text-sm text-gray-600">
-            适用于各类考试报名与日常证件照（国考、CPA、法考、教资、雅思、托福、GRE、一寸/二寸等），拖入照片即可按目标规格裁剪、改尺寸、控 KB、换底色并逐项核验。
+          <p class="mt-2.5 text-sm leading-6 text-ink-secondary">
+            适用于各类考试报名与日常提交场景（国考、CPA、法考、教资、雅思、托福、GRE、一寸/二寸证件照等）。拖入照片即可在本地完成精确像素裁剪、KB 区间压缩、红白蓝纯色换底与逐项核验。
           </p>
         </div>
         <a
           href="/privacy"
-          class="shrink-0 text-xs font-medium text-primary hover:underline"
+          class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-hairline bg-surface px-3.5 py-1.5 text-xs font-medium text-ink-secondary transition-colors hover:border-gray-300 hover:bg-subtle hover:text-ink"
         >
-          如何验证零上传 →
+          <span class="h-1.5 w-1.5 rounded-full bg-success" />
+          本地零上传 · 验证方式
         </a>
       </div>
 
-      <!-- 4 core capability strips -->
-      <div class="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-        {capabilities.map((cap) => (
-          <div class="rounded-lg border border-gray-200 bg-surface px-3 py-2.5">
-            <div class="text-xs font-semibold text-gray-900">{cap.label}</div>
-            <div class="mt-0.5 text-[11px] leading-relaxed text-gray-500">{cap.desc}</div>
-          </div>
-        ))}
+      <!-- Quiet inline capability strip -->
+      <div class="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-hairline pt-4 text-xs text-ink-secondary">
+        <span class="inline-flex items-center gap-1.5">
+          <span class="h-1.5 w-1.5 rounded-full bg-primary" />
+          精确像素与自适应下限
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="h-1.5 w-1.5 rounded-full bg-primary" />
+          精确控制 KB 大小区间
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="h-1.5 w-1.5 rounded-full bg-primary" />
+          红/白/蓝纯算法换底（不改五官）
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="h-1.5 w-1.5 rounded-full bg-primary" />
+          断网可用 · 零广告开源
+        </span>
       </div>
     </section>
 
@@ -135,92 +133,138 @@ const githubUrl = 'https://github.com/gaigezhao/gaigezhao';
       <PhotoStudio rules={allRules} client:load />
     </section>
 
-    <!-- Exam Official Spec Directory (SEO Entry Links) -->
-    <section class="mt-12 border-t border-gray-200 pt-8">
-      <div class="flex flex-wrap items-end justify-between gap-2">
+    <!-- Editorial Directory Preview -->
+    <section class="mt-14 border-t border-hairline pt-10">
+      <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 class="text-lg font-bold text-gray-900">常见考试与证件照官方要求速查</h2>
-          <p class="mt-1 text-xs text-gray-600">
-            点击查看对应考试的官方照片规格、原文链接与报名流程说明，也可一键带入规格回到上方处理；雅思、托福、GRE 等其他场景可直接在上方使用「自定义规格」。
+          <h2 class="text-lg font-medium tracking-tight text-ink">考试照片官方规格目录</h2>
+          <p class="mt-1 text-xs text-ink-secondary">
+            按全国统考与区域考务整理官方公开要求与原文链接，点击可查看详情或一键套用。
           </p>
         </div>
         <a
           href="/exams/"
           class="text-xs font-medium text-primary hover:underline"
         >
-          查看全部 {allRules.length} 条规格 →
+          查看完整目录（{allRules.length} 项） →
         </a>
       </div>
 
-      <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {allRules.map((rule) => {
-          const badge = getFlowBadge(rule.flow);
-          const expired = isRuleExpired(rule);
-          return (
-            <a
-              href={`/exams/${rule.id}/`}
-              class="group flex flex-col justify-between rounded-xl border border-gray-200 bg-surface p-3.5 transition-colors hover:border-primary/50 hover:bg-blue-50/20"
-            >
-              <div>
-                <div class="flex items-center justify-between gap-2">
-                  <span class={`rounded-md border px-2 py-0.5 text-[11px] font-medium ${badge.className}`}>
-                    {badge.label}
-                  </span>
-                  {expired && (
-                    <span class="rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] text-warning">
-                      历史参考
-                    </span>
-                  )}
-                </div>
-                <h3 class="mt-2 text-sm font-semibold text-gray-900 group-hover:text-primary">
-                  {rule.name}
-                  {rule.scope.year ? ` (${rule.scope.year})` : ''}
-                </h3>
-                <p class="mt-0.5 text-xs text-gray-500">
-                  {rule.authority}
-                  {rule.scope.region_label && rule.scope.region !== 'national'
-                    ? ` · ${rule.scope.region_label}`
-                    : ''}
-                </p>
-              </div>
-              <div class="mt-3 flex items-center justify-between border-t border-gray-100 pt-2 text-[11px] text-gray-600">
-                <span class="truncate">{summarizeSpecs(rule)}</span>
-                <span class="shrink-0 font-medium text-primary">详情 →</span>
-              </div>
-            </a>
-          );
-        })}
+      <div class="mt-5 grid gap-6 md:grid-cols-2">
+        <!-- National list -->
+        <div class="overflow-hidden rounded-2xl border border-hairline bg-surface shadow-[0_1px_2px_rgba(60,64,67,0.05)]">
+          <div class="flex items-center justify-between border-b border-hairline bg-paper/70 px-5 py-3">
+            <h3 class="text-xs font-medium text-ink">全国统考与全国规范</h3>
+            <span class="text-[11px] tabular-nums text-ink-muted">{nationalRules.length} 项</span>
+          </div>
+          <ul class="divide-y divide-hairline">
+            {nationalRules.map((rule) => {
+              const flow = formatFlowLabel(rule.flow);
+              return (
+                <li class="transition-colors hover:bg-paper">
+                  <div class="flex items-center justify-between gap-3 px-5 py-3">
+                    <div class="min-w-0">
+                      <a
+                        href={`/exams/${rule.id}/`}
+                        class="block truncate text-sm font-medium text-ink hover:text-primary"
+                      >
+                        {rule.name}
+                      </a>
+                      <div class="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-ink-muted">
+                        <span class="font-mono tabular-nums">{summarizeSpecs(rule)}</span>
+                        <span>·</span>
+                        <span class="inline-flex items-center gap-1">
+                          <span class={`h-1.5 w-1.5 rounded-full ${flow.dotClass}`} />
+                          {flow.label}
+                        </span>
+                      </div>
+                    </div>
+                    <a
+                      href={`/?rule=${encodeURIComponent(rule.id)}#workbench`}
+                      class="shrink-0 rounded-full bg-primary-soft px-3 py-1 text-[11px] font-medium text-primary transition-colors hover:bg-primary hover:text-white"
+                    >
+                      套用
+                    </a>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+
+        <!-- Regional list -->
+        <div class="overflow-hidden rounded-2xl border border-hairline bg-surface shadow-[0_1px_2px_rgba(60,64,67,0.05)]">
+          <div class="flex items-center justify-between border-b border-hairline bg-paper/70 px-5 py-3">
+            <h3 class="text-xs font-medium text-ink">区域考务与政务规格</h3>
+            <span class="text-[11px] tabular-nums text-ink-muted">{regionalRules.length} 项</span>
+          </div>
+          <ul class="divide-y divide-hairline">
+            {regionalRules.map((rule) => {
+              const flow = formatFlowLabel(rule.flow);
+              return (
+                <li class="transition-colors hover:bg-paper">
+                  <div class="flex items-center justify-between gap-3 px-5 py-3">
+                    <div class="min-w-0">
+                      <a
+                        href={`/exams/${rule.id}/`}
+                        class="block truncate text-sm font-medium text-ink hover:text-primary"
+                      >
+                        {rule.name}
+                      </a>
+                      <div class="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-ink-muted">
+                        <span>{rule.scope.region_label ?? rule.scope.region}</span>
+                        <span>·</span>
+                        <span class="font-mono tabular-nums">{summarizeSpecs(rule)}</span>
+                        <span>·</span>
+                        <span class="inline-flex items-center gap-1">
+                          <span class={`h-1.5 w-1.5 rounded-full ${flow.dotClass}`} />
+                          {flow.label}
+                        </span>
+                      </div>
+                    </div>
+                    <a
+                      href={`/?rule=${encodeURIComponent(rule.id)}#workbench`}
+                      class="shrink-0 rounded-full bg-primary-soft px-3 py-1 text-[11px] font-medium text-primary transition-colors hover:bg-primary hover:text-white"
+                    >
+                      套用
+                    </a>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       </div>
     </section>
 
-    <!-- Compact Comparison Table -->
-    <section class="mt-12 border-t border-gray-200 pt-8">
-      <h2 class="text-lg font-bold text-gray-900">与其他在线改图工具的对比</h2>
-      <p class="mt-1 text-xs text-gray-600">
-        以下对比基于各网站公开页面特征与策略核查，仅列出可独立验证的客观事实。
+    <!-- Refined Comparison Table -->
+    <section class="mt-14 border-t border-hairline pt-10">
+      <h2 class="text-lg font-medium tracking-tight text-ink">与常见在线改图工具的对比</h2>
+      <p class="mt-1 text-xs text-ink-secondary">
+        基于公开页面策略与技术特征核查，仅列出可独立验证的客观维度。
       </p>
 
-      <div class="mt-4 overflow-x-auto rounded-xl border border-gray-200 bg-surface">
-        <table class="min-w-full divide-y divide-gray-200 text-left text-xs">
-          <thead class="bg-paper text-gray-600">
+      <div class="mt-5 overflow-x-auto rounded-2xl border border-hairline bg-surface shadow-[0_1px_2px_rgba(60,64,67,0.05)]">
+        <table class="min-w-full divide-y divide-hairline text-left text-xs">
+          <thead class="bg-paper text-ink-secondary">
             <tr>
-              <th class="px-3.5 py-2.5 font-semibold">工具</th>
-              <th class="px-3.5 py-2.5 font-semibold">零上传硬约束</th>
-              <th class="px-3.5 py-2.5 font-semibold">广告与跟踪</th>
-              <th class="px-3.5 py-2.5 font-semibold">收费与门槛</th>
-              <th class="px-3.5 py-2.5 font-semibold">处理方式</th>
-              <th class="px-3.5 py-2.5 font-semibold">官方规格溯源</th>
+              <th class="px-4 py-3 font-medium">工具</th>
+              <th class="px-4 py-3 font-medium">零上传硬约束</th>
+              <th class="px-4 py-3 font-medium">广告与跟踪</th>
+              <th class="px-4 py-3 font-medium">收费与门槛</th>
+              <th class="px-4 py-3 font-medium">处理方式</th>
+              <th class="px-4 py-3 font-medium">官方规格溯源</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-gray-100">
+          <tbody class="divide-y divide-hairline">
             {comparisons.map((row) => (
-              <tr class={row.highlight ? 'bg-blue-50/50 font-medium text-gray-900' : 'text-gray-700'}>
-                <td class="whitespace-nowrap px-3.5 py-2.5 font-semibold">{row.name}</td>
-                <td class="whitespace-nowrap px-3.5 py-2.5">{row.csp}</td>
-                <td class="whitespace-nowrap px-3.5 py-2.5">{row.ads}</td>
-                <td class="whitespace-nowrap px-3.5 py-2.5">{row.pricing}</td>
-                <td class="whitespace-nowrap px-3.5 py-2.5">{row.privacy}</td>
-                <td class="whitespace-nowrap px-3.5 py-2.5">{row.sources}</td>
+              <tr class={row.highlight ? 'bg-primary-soft/45 font-medium text-ink' : 'text-ink-secondary'}>
+                <td class="whitespace-nowrap px-4 py-3 font-medium text-ink">{row.name}</td>
+                <td class="whitespace-nowrap px-4 py-3">{row.csp}</td>
+                <td class="whitespace-nowrap px-4 py-3">{row.ads}</td>
+                <td class="whitespace-nowrap px-4 py-3">{row.pricing}</td>
+                <td class="whitespace-nowrap px-4 py-3">{row.privacy}</td>
+                <td class="whitespace-nowrap px-4 py-3">{row.sources}</td>
               </tr>
             ))}
           </tbody>
@@ -228,26 +272,26 @@ const githubUrl = 'https://github.com/gaigezhao/gaigezhao';
       </div>
     </section>
 
-    <!-- Calm Open-Source CTA -->
-    <section class="mt-10 rounded-xl border border-gray-200 bg-surface p-5 text-center sm:p-6">
-      <h2 class="text-base font-semibold text-gray-900">完全免费开源，欢迎一起补充更多考试规格</h2>
-      <p class="mx-auto mt-1.5 max-w-xl text-xs leading-relaxed text-gray-600">
-        不设会员、不插广告、不收数据。如果帮到了你，欢迎去 GitHub 点个 Star，或提交你关注的考试官方规格链接。
+    <!-- Calm Open-Source Footer CTA -->
+    <section class="mt-12 rounded-2xl border border-hairline bg-surface px-6 py-8 text-center shadow-[0_1px_2px_rgba(60,64,67,0.05)]">
+      <h2 class="text-base font-medium text-ink">免费开源，欢迎一起完善更多考试规则</h2>
+      <p class="mx-auto mt-1.5 max-w-lg text-xs leading-6 text-ink-secondary">
+        无会员、无广告、无服务端数据留存。如果对你有帮助，欢迎在 GitHub 点个 Star，或提交你关注的考试官方链接。
       </p>
-      <div class="mt-4 flex flex-wrap justify-center gap-3">
+      <div class="mt-5 flex flex-wrap justify-center gap-3">
         <a
           href={githubUrl}
           target="_blank"
           rel="noopener noreferrer"
-          class="inline-flex items-center gap-1.5 rounded-lg bg-gray-900 px-4 py-2 text-xs font-medium text-white hover:bg-gray-800"
+          class="inline-flex items-center rounded-full bg-ink px-5 py-2 text-xs font-medium text-white transition-colors hover:bg-gray-800"
         >
           在 GitHub 点个 Star
         </a>
         <a
           href="/guides/"
-          class="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-4 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50"
+          class="inline-flex items-center rounded-full border border-hairline bg-surface px-5 py-2 text-xs font-medium text-ink-secondary transition-colors hover:border-gray-300 hover:bg-subtle hover:text-ink"
         >
-          查看实操指南
+          阅读实操指南
         </a>
       </div>
     </section>
