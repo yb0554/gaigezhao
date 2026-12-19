@@ -8,25 +8,39 @@ import {
 } from '../src/rules/index';
 
 const EXPECTED_IDS = [
+  'cet-neea-general',
   'cpa-2026-national',
+  'cpta-professional-national',
   'driver-license-beijing',
   'fakao-2026-national',
   'general-1inch',
   'general-2inch',
   'general-small-1inch',
+  'gre-ets-international',
+  'guangdong-gwy-rsks',
+  'guangzhou-shebaoka',
   'gwy-2027-central-confirm',
+  'ielts-neea-international',
+  'kaoyan-chsi-national',
   'kjzc-mof-current',
+  'liaoning-erjian-rsks',
   'ncre-2025h1-shenzhen',
   'ntce-2026h2-hlj',
   'psc-202605-shanghai',
+  'ruankao-national',
+  'shenzhen-rsks-tool',
+  'suzhou-sydw-2026-jiangsu',
   'tax-2026-national',
+  'toefl-ets-international',
+  'weisheng-21wecan-national',
   'yishi-nmec-current',
+  'zhejiang-gwy-zjks',
 ];
 
 describe('rules loader and queries', () => {
-  it('loads all 13 rules statically', () => {
+  it('loads all 27 rules statically', () => {
     const rules = getAllRules();
-    expect(rules).toHaveLength(13);
+    expect(rules).toHaveLength(27);
     expect(rules.map((r) => r.id)).toEqual(EXPECTED_IDS);
   });
 

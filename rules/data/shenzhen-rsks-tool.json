@@ -1,0 +1,50 @@
+{
+  "id": "shenzhen-rsks-tool",
+  "scene": "exam",
+  "name": "深圳市人事考评报名系统",
+  "aliases": ["深圳人事考试", "深圳考评报名", "深圳考试院"],
+  "authority": "深圳市人力资源和社会保障局（深圳市考试院）",
+  "scope": {
+    "year": null,
+    "region": "CN-GD",
+    "region_label": "广东省深圳市"
+  },
+  "flow": "official_tool",
+  "status": "verified",
+  "valid_from": null,
+  "valid_until": null,
+  "requirements": {
+    "bytes": {
+      "level": "H",
+      "raw": "10K–6M",
+      "min": 10240,
+      "max": 6000000
+    },
+    "format": {
+      "level": "H",
+      "any_of": ["jpeg"]
+    },
+    "background": {
+      "level": "V",
+      "any_of": ["white", "red", "blue"]
+    },
+    "official_tool": {
+      "level": "P",
+      "name": "深圳市人事考评报名系统照片处理工具",
+      "platform": "windows",
+      "url": "https://hrss.sz.gov.cn/szksy/zwgk/tzgg/content/post_9278203.html",
+      "note": "须使用官方照片处理工具审核处理后上传"
+    }
+  },
+  "sources": [
+    {
+      "title": "深圳市人事考评报名系统照片处理要求说明",
+      "url": "https://hrss.sz.gov.cn/szksy/zwgk/tzgg/content/post_9278203.html",
+      "publisher": "深圳市人社局",
+      "published": null,
+      "checked": "2026-12-19",
+      "credibility": "official_regional"
+    }
+  ],
+  "unverified": ["源照片具体像素宽高要求以各考试当次公告为准"]
+}

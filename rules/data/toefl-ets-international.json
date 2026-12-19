@@ -1,0 +1,43 @@
+{
+  "id": "toefl-ets-international",
+  "scene": "exam",
+  "name": "托福网考（TOEFL iBT）",
+  "aliases": ["托福", "TOEFL", "留学考试"],
+  "authority": "ETS / 教育部教育考试院",
+  "scope": {
+    "year": null,
+    "region": "national",
+    "region_label": "国际 / 中国大陆考区"
+  },
+  "flow": "onsite",
+  "status": "verified",
+  "valid_from": null,
+  "valid_until": null,
+  "requirements": {
+    "background": {
+      "level": "V",
+      "any_of": ["white"]
+    },
+    "process_notes": [
+      {
+        "level": "P",
+        "text": "托福网考考场检入（Check-in）环节由考点现场拍照用于身份核验与成绩单/档案记录。"
+      },
+      {
+        "level": "P",
+        "text": "如需准备留学申请电子证件照，可使用首页工具自定义尺寸与大小。"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "教育部教育考试院托福网考报名与考务须知",
+      "url": "https://toefl-main.neea.cn/xhtml1/folder/1507/1026-1.htm",
+      "publisher": "教育部教育考试院",
+      "published": null,
+      "checked": "2026-12-19",
+      "credibility": "official"
+    }
+  ],
+  "unverified": ["由考点现场采像，无公开考生自传像素或字节要求"]
+}

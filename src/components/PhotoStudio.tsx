@@ -38,11 +38,13 @@ export interface PhotoStudioProps {
 const QUICK_PRESET_IDS = [
   { id: 'general-1inch', label: '一寸' },
   { id: 'general-2inch', label: '二寸' },
+  { id: 'kaoyan-chsi-national', label: '考研' },
+  { id: 'cet-neea-general', label: '四六级' },
   { id: 'cpa-2026-national', label: 'CPA' },
   { id: 'fakao-2026-national', label: '法考' },
   { id: 'gwy-2027-central-confirm', label: '国考' },
+  { id: 'ruankao-national', label: '软考' },
   { id: 'ntce-2026h2-hlj', label: '教资' },
-  { id: 'psc-202605-shanghai', label: '普通话' },
 ];
 
 interface SourceImageMeta {
@@ -154,14 +156,14 @@ function StepHeader({
   subtitle?: string;
 }) {
   return (
-    <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-gray-100 pb-3">
+    <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-hairline pb-3.5">
       <div className="flex items-center gap-2.5">
-        <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-white">
+        <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary-soft text-[11px] font-semibold text-primary">
           {step}
         </span>
-        <h3 className="text-base font-semibold text-gray-900">{title}</h3>
+        <h3 className="text-[15px] font-medium text-ink">{title}</h3>
       </div>
-      {subtitle && <span className="text-xs text-gray-500">{subtitle}</span>}
+      {subtitle && <span className="text-xs text-ink-muted">{subtitle}</span>}
     </div>
   );
 }
@@ -400,7 +402,7 @@ export default function PhotoStudio({
       )}
 
       {/* Step 1: Import photo first — ready immediately */}
-      <section className="rounded-xl border border-gray-200 bg-surface p-4 sm:p-6">
+      <section className="rounded-2xl border border-hairline bg-surface p-5 shadow-[0_1px_2px_rgba(60,64,67,0.05)] sm:p-6">
         <StepHeader
           step={1}
           title="选择或拖入照片"
@@ -496,7 +498,7 @@ export default function PhotoStudio({
       </section>
 
       {/* Step 2: Choose exam preset or customize specs */}
-      <section className="rounded-xl border border-gray-200 bg-surface p-4 sm:p-6">
+      <section className="rounded-2xl border border-hairline bg-surface p-5 shadow-[0_1px_2px_rgba(60,64,67,0.05)] sm:p-6">
         <StepHeader
           step={2}
           title="选择目标规格（预设或自定义）"
@@ -506,14 +508,14 @@ export default function PhotoStudio({
         <div className="mt-4 space-y-4">
           {!rule && (
             <div className="space-y-3">
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => handleSelectRule(null)}
-                  className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+                  className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
                     !activeRule
-                      ? 'border-primary bg-primary text-white'
-                      : 'border-gray-200 bg-paper text-gray-700 hover:bg-gray-100'
+                      ? 'bg-primary text-white'
+                      : 'bg-subtle text-ink-secondary hover:bg-gray-200/80 hover:text-ink'
                   }`}
                 >
                   自定义规格
@@ -525,10 +527,10 @@ export default function PhotoStudio({
                       key={item.id}
                       type="button"
                       onClick={() => handleSelectRule(item.id)}
-                      className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+                      className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
                         active
-                          ? 'border-primary bg-primary text-white'
-                          : 'border-gray-200 bg-paper text-gray-700 hover:bg-gray-100'
+                          ? 'bg-primary text-white'
+                          : 'bg-subtle text-ink-secondary hover:bg-gray-200/80 hover:text-ink'
                       }`}
                     >
                       {item.label}

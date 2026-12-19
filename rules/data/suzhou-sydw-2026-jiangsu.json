@@ -1,0 +1,47 @@
+{
+  "id": "suzhou-sydw-2026-jiangsu",
+  "scene": "exam",
+  "name": "江苏省苏州市事业单位公开招聘",
+  "aliases": ["江苏事业单位", "苏州事业单位", "苏州市考"],
+  "authority": "苏州市人力资源和社会保障局",
+  "scope": {
+    "year": 2026,
+    "region": "CN-JS",
+    "region_label": "江苏省"
+  },
+  "flow": "direct_upload",
+  "status": "verified",
+  "valid_from": null,
+  "valid_until": null,
+  "requirements": {
+    "pixels": {
+      "level": "H",
+      "exact": [295, 413],
+      "no_upscale": true
+    },
+    "bytes": {
+      "level": "H",
+      "raw": "2MB以下",
+      "max": 2000000
+    },
+    "format": {
+      "level": "H",
+      "any_of": ["jpeg", "png"]
+    },
+    "composition": {
+      "level": "V",
+      "notes": ["近期电子免冠 1 寸正面证件照"]
+    }
+  },
+  "sources": [
+    {
+      "title": "2026年苏州市事业单位公开招聘工作人员公告",
+      "url": "https://hrss.suzhou.gov.cn/szrskszl/sydwkszt/202603/12470880b76c43e18f887ddc84069cd2.shtml",
+      "publisher": "苏州市人社局",
+      "published": "2026-03",
+      "checked": "2026-12-19",
+      "credibility": "official_regional"
+    }
+  ],
+  "unverified": ["背景底色要求（未在公告摘要中限定）"]
+}

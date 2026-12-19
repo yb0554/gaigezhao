@@ -1,0 +1,54 @@
+{
+  "id": "liaoning-erjian-rsks",
+  "scene": "exam",
+  "name": "辽宁省二级建造师执业资格考试",
+  "aliases": ["辽宁二建", "二级建造师"],
+  "authority": "辽宁省人事考试网",
+  "scope": {
+    "year": null,
+    "region": "CN-LN",
+    "region_label": "辽宁省"
+  },
+  "flow": "official_tool",
+  "status": "verified",
+  "valid_from": null,
+  "valid_until": null,
+  "requirements": {
+    "pixels": {
+      "level": "H",
+      "min": [220, 300],
+      "no_upscale": true,
+      "note": "源照片宽高像素大于 220×300，禁止缩放放大"
+    },
+    "bytes": {
+      "level": "H",
+      "raw": "大于30KB",
+      "min": 30720
+    },
+    "format": {
+      "level": "H",
+      "any_of": ["jpeg"]
+    },
+    "background": {
+      "level": "V",
+      "any_of": ["white", "blue", "red"],
+      "note": "单色背景，不允许颜色渐变与边框"
+    },
+    "official_tool": {
+      "level": "P",
+      "name": "辽宁人事考试照片审核处理工具",
+      "platform": "windows"
+    }
+  },
+  "sources": [
+    {
+      "title": "辽宁人事考试网照片处理工具使用说明",
+      "url": "https://rst.ln.gov.cn/rst/zxzx/rszdgg/0CC06899E1E74DA09BB0F36B5AEA5920/index.shtml",
+      "publisher": "辽宁省人社厅",
+      "published": "2014-12-31",
+      "checked": "2026-12-19",
+      "credibility": "official_regional"
+    }
+  ],
+  "unverified": ["工具输出文件的具体尺寸及近年公告是否更新至295×413标准"]
+}

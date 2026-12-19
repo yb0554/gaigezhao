@@ -5,16 +5,35 @@ import SiteFooter from '../../components/SiteFooter.astro';
 import {
   getAllRules,
   type PhotoRule,
-  type RuleBackgroundColor,
   type RuleFlow,
 } from '../../rules/index';
 
-type GroupKey = 'national' | 'regional' | 'general';
+type GroupKey = 'national' | 'international' | 'regional' | 'general';
+
+const INTERNATIONAL_IDS = new Set([
+  'ielts-neea-international',
+  'toefl-ets-international',
+  'gre-ets-international',
+  'cet-neea-general',
+]);
 
 function classifyRule(rule: PhotoRule): GroupKey {
   if (rule.scene === 'general') return 'general';
+  if (INTERNATIONAL_IDS.has(rule.id)) return 'international';
   if (rule.scope.region === 'national') return 'national';
   return 'regional';
+}
+
+function normalizeProvince(rule: PhotoRule): string {
+  const label = rule.scope.region_label ?? rule.scope.region;
+  if (label.startsWith('北京')) return '北京';
+  if (label.startsWith('上海')) return '上海';
+  if (label.startsWith('广东') || label.startsWith('深圳') || label.startsWith('广州') || rule.scope.region.startsWith('CN-GD')) return '广东';
+  if (label.startsWith('江苏') || label.startsWith('苏州') || rule.scope.region.startsWith('CN-JS')) return '江苏';
+  if (label.startsWith('浙江') || rule.scope.region.startsWith('CN-ZJ')) return '浙江';
+  if (label.startsWith('辽宁') || rule.scope.region.startsWith('CN-LN')) return '辽宁';
+  if (label.startsWith('黑龙江') || rule.scope.region.startsWith('CN-HL')) return '黑龙江';
+  return label;
 }
 
 const allRules = getAllRules();
@@ -22,72 +41,75 @@ const allRules = getAllRules();
 const groups: Array<{
   key: GroupKey;
   title: string;
+  shortLabel: string;
   subtitle: string;
   items: PhotoRule[];
 }> = [
   {
     key: 'national',
-    title: '全国统考与全国规范',
-    subtitle: '由国家主管机构或全国性行业协会统一发布的报名照片规格',
+    title: '全国统考与职业资格',
+    shortLabel: '全国统考',
+    subtitle: '国家主管机构及行业协会统一发布的报名照片规范',
     items: allRules.filter((r) => classifyRule(r) === 'national'),
   },
   {
+    key: 'international',
+    title: '语言与国际留学考试',
+    shortLabel: '语言 / 留学',
+    subtitle: '四六级、雅思、托福、GRE 等国内外语言与升学考试要求',
+    items: allRules.filter((r) => classifyRule(r) === 'international'),
+  },
+  {
     key: 'regional',
-    title: '区域与地方考务 / 政务',
-    subtitle: '由省级或市级教育考试院、交管及政务部门发布的属地规格要求',
+    title: '省级与区域考务 / 政务',
+    shortLabel: '省级 / 区域',
+    subtitle: '各省市教育考试院、人事考试网及政务部门公开发布的属地规范',
     items: allRules.filter((r) => classifyRule(r) === 'regional'),
   },
   {
     key: 'general',
     title: '常用标准证件照',
-    subtitle: '通用冲印与线上提交常见尺寸，亦适用于雅思、托福、GRE、简历等场景基础换算',
+    shortLabel: '常用尺寸',
+    subtitle: '通用冲印与常规网申基础尺寸',
     items: allRules.filter((r) => classifyRule(r) === 'general'),
   },
 ];
 
+const regionalItems = groups.find((g) => g.key === 'regional')?.items ?? [];
+const provinces = Array.from(new Set(regionalItems.map(normalizeProvince)));
+
 const FILTER_TABS: Array<{ key: 'all' | GroupKey; label: string; count: number }> = [
-  { key: 'all', label: '全部收录', count: allRules.length },
-  ...groups.map((g) => ({ key: g.key, label: g.title.replace(/与.*$/, ''), count: g.items.length })),
+  { key: 'all', label: '全部', count: allRules.length },
+  ...groups.map((g) => ({ key: g.key, label: g.shortLabel, count: g.items.length })),
 ];
 
-const BG_LABEL_MAP: Record<RuleBackgroundColor, string> = {
-  white: '白底',
-  blue: '蓝底',
-  red: '红底',
-  transparent: '透明底',
-};
-
-function formatFlowLabel(flow: RuleFlow): { label: string; dotClass: string } {
+function formatFlowDot(flow: RuleFlow): { label: string; dotClass: string } {
   switch (flow) {
     case 'direct_upload':
       return { label: '直接上传', dotClass: 'bg-success' };
     case 'official_tool':
-      return { label: '需官方工具预处理', dotClass: 'bg-warning' };
+      return { label: '官方工具', dotClass: 'bg-warning' };
     case 'official_app':
     case 'onsite':
     case 'receipt':
-      return { label: '官方 App / 现场', dotClass: 'bg-primary' };
+      return { label: '现场 / App', dotClass: 'bg-primary' };
   }
 }
 
-function formatSpecLine(rule: PhotoRule): string {
+function formatCompactSpec(rule: PhotoRule): string {
   const parts: string[] = [];
-  const { pixels, bytes, format, background } = rule.requirements;
+  const { pixels, bytes, format } = rule.requirements;
 
-  if (pixels?.exact) parts.push(`${pixels.exact[0]}×${pixels.exact[1]} px`);
-  else if (pixels?.min) parts.push(`≥${pixels.min[0]}×${pixels.min[1]} px`);
+  if (pixels?.exact) parts.push(`${pixels.exact[0]}×${pixels.exact[1]}`);
+  else if (pixels?.min) parts.push(`≥${pixels.min[0]}×${pixels.min[1]}`);
+  else if (pixels?.aspect) parts.push(`比例 ${pixels.aspect}`);
 
   if (bytes?.raw) parts.push(bytes.raw);
-
   if (format?.any_of?.length) {
     parts.push(format.any_of.map((f) => f.toUpperCase()).join('/'));
   }
 
-  if (background?.any_of?.length) {
-    parts.push(background.any_of.map((c) => BG_LABEL_MAP[c]).join('/'));
-  }
-
-  return parts.join(' · ') || '详见官方公告说明';
+  return parts.join(' · ') || '见详情说明';
 }
 
 function buildSearchText(rule: PhotoRule): string {
@@ -97,8 +119,8 @@ function buildSearchText(rule: PhotoRule): string {
     rule.authority,
     rule.scope.region_label,
     rule.scope.region,
+    normalizeProvince(rule),
     rule.scope.batch,
-    rule.scope.applies_to,
     ...(rule.aliases ?? []),
   ]
     .filter((v): v is string => typeof v === 'string' && v.length > 0)
@@ -109,33 +131,33 @@ function buildSearchText(rule: PhotoRule): string {
 
 <BaseLayout
   title="考试与证件照官方规格目录 — 改个照"
-  description="按全国统考、区域考务与常用标准分类整理各类考试报名照片官方要求与原文出处，点击查看详情或一键导入本地零上传工具处理。"
+  description="按全国统考、语言留学、省级区域考务与常用标准整理的考试照片官方要求目录，紧凑高效查阅，支持一键导入本地零上传工具。"
 >
   <SiteHeader />
 
   <main class="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
-    <!-- Editorial Header -->
+    <!-- Refined Editorial Header -->
     <header class="pb-6">
       <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p class="text-xs font-medium text-primary">官方规格目录</p>
-          <h1 class="mt-1 text-2xl font-medium tracking-tight text-ink sm:text-3xl">
-            考试与证件照照片规格汇总
+          <h1 class="mt-1 text-2xl font-medium tracking-tight text-ink sm:text-[28px]">
+            各类考试与证件照照片规格
           </h1>
-          <p class="mt-2 max-w-2xl text-sm leading-6 text-ink-secondary">
-            按全国类、区域类与常用标准整理各主管机构公开的照片要求，每篇规格页均附官方原文链接。雅思、托福、GRE 或其他未收录场景，可直接前往首页使用自定义参数。
+          <p class="mt-1.5 max-w-2xl text-sm leading-6 text-ink-secondary">
+            每条规格均对应独立说明页与官方原文链接；点击标题查看完整要求，或点击右侧「套用」直接带入工具处理。
           </p>
         </div>
         <a
           href="/#workbench"
-          class="inline-flex shrink-0 items-center justify-center rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-primary-hover"
+          class="inline-flex shrink-0 items-center justify-center rounded-full bg-primary px-5 py-2 text-xs font-medium text-white transition-colors hover:bg-primary-hover"
         >
-          打开改图工具
+          自定义规格处理
         </a>
       </div>
 
-      <!-- Filter Bar & Search -->
-      <div class="mt-6 flex flex-col gap-3 border-y border-hairline py-4 sm:flex-row sm:items-center sm:justify-between">
+      <!-- Compact Category Tabs + Search -->
+      <div class="mt-6 flex flex-col gap-3 border-y border-hairline py-3.5 sm:flex-row sm:items-center sm:justify-between">
         <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="按分类筛选">
           {FILTER_TABS.map((tab, idx) => (
             <button
@@ -143,7 +165,7 @@ function buildSearchText(rule: PhotoRule): string {
               data-group-btn={tab.key}
               aria-pressed={idx === 0 ? 'true' : 'false'}
               class:list={[
-                'group-filter-btn inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors',
+                'group-filter-btn inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-colors',
                 idx === 0
                   ? 'bg-primary text-white'
                   : 'bg-subtle text-ink-secondary hover:bg-gray-200/80 hover:text-ink',
@@ -155,88 +177,112 @@ function buildSearchText(rule: PhotoRule): string {
           ))}
         </div>
 
-        <div class="relative w-full sm:w-64">
+        <div class="relative w-full sm:w-60">
           <input
             id="exam-search-input"
             type="search"
-            placeholder="搜索考试、地区或机构"
+            placeholder="搜索考试、省份或简称"
             autocomplete="off"
-            class="w-full rounded-full border border-hairline bg-surface px-4 py-1.5 text-xs text-ink placeholder:text-ink-muted focus:border-primary focus:outline-none"
+            class="w-full rounded-full border border-hairline bg-surface px-3.5 py-1.5 text-xs text-ink placeholder:text-ink-muted focus:border-primary focus:outline-none"
           />
         </div>
       </div>
+
+      <!-- Legend -->
+      <div class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-[11px] text-ink-muted">
+        <span class="inline-flex items-center gap-1.5">
+          <span class="h-1.5 w-1.5 rounded-full bg-success" />
+          直接上传（本工具可生成最终文件）
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="h-1.5 w-1.5 rounded-full bg-warning" />
+          官方工具（先准备合规源图，再用官方程序处理）
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="h-1.5 w-1.5 rounded-full bg-primary" />
+          现场 / 官方 App（以现场或官方渠道采集为准）
+        </span>
+      </div>
     </header>
 
-    <!-- Grouped Editorial Directory Lists -->
-    <div id="exam-groups-container" class="space-y-10">
+    <!-- High-Density Editorial News-Style Lists -->
+    <div id="exam-groups-container" class="space-y-8">
       {groups.map((group) => (
         <section data-group-section={group.key}>
-          <div class="mb-3 flex items-baseline justify-between gap-4">
-            <div>
-              <h2 class="text-base font-medium text-ink">{group.title}</h2>
-              <p class="mt-0.5 text-xs text-ink-muted">{group.subtitle}</p>
+          <div class="mb-2.5 flex flex-wrap items-baseline justify-between gap-2">
+            <div class="flex items-baseline gap-2.5">
+              <h2 class="text-sm font-semibold text-ink">{group.title}</h2>
+              <span class="hidden text-xs text-ink-muted sm:inline">{group.subtitle}</span>
             </div>
-            <span class="shrink-0 text-xs tabular-nums text-ink-muted">
-              {group.items.length} 项
-            </span>
+            <span class="text-xs tabular-nums text-ink-muted">{group.items.length} 条</span>
           </div>
 
-          <div class="overflow-hidden rounded-2xl border border-hairline bg-surface shadow-[0_1px_2px_rgba(60,64,67,0.06)]">
+          {group.key === 'regional' && provinces.length > 1 && (
+            <div class="mb-2.5 flex flex-wrap items-center gap-1.5" role="group" aria-label="按地区筛选">
+              <button
+                type="button"
+                data-province-btn="all"
+                class="province-filter-btn rounded-md bg-ink px-2.5 py-0.5 text-[11px] font-medium text-white"
+              >
+                全部地区
+              </button>
+              {provinces.map((prov) => (
+                <button
+                  type="button"
+                  data-province-btn={prov}
+                  class="province-filter-btn rounded-md border border-hairline bg-surface px-2.5 py-0.5 text-[11px] font-medium text-ink-secondary hover:border-gray-300 hover:text-ink"
+                >
+                  {prov}
+                </button>
+              ))}
+            </div>
+          )}
+
+          <div class="overflow-hidden rounded-xl border border-hairline bg-surface">
             <ul class="divide-y divide-hairline">
               {group.items.map((rule) => {
-                const flow = formatFlowLabel(rule.flow);
-                const scopeLabel = [
-                  rule.scope.region_label ?? rule.scope.region,
-                  rule.scope.year ? `${rule.scope.year}` : null,
-                  rule.scope.batch ?? null,
-                ]
-                  .filter(Boolean)
-                  .join(' · ');
-
+                const flow = formatFlowDot(rule.flow);
+                const prov = group.key === 'regional' ? normalizeProvince(rule) : '';
                 return (
                   <li
                     class="exam-list-row group transition-colors hover:bg-paper"
                     data-group={group.key}
+                    data-province={prov}
                     data-search={buildSearchText(rule)}
                   >
-                    <div class="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-                      <div class="min-w-0 flex-1">
-                        <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                          <a
-                            href={`/exams/${rule.id}/`}
-                            class="text-[15px] font-medium text-ink transition-colors group-hover:text-primary"
-                          >
-                            {rule.name}
-                          </a>
-                          <span class="inline-flex items-center gap-1.5 text-xs text-ink-secondary">
-                            <span class={`h-1.5 w-1.5 rounded-full ${flow.dotClass}`} />
-                            {flow.label}
+                    <div class="flex flex-col gap-1.5 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+                      <!-- Left: dot + title + compact meta -->
+                      <div class="flex min-w-0 flex-1 items-center gap-2.5">
+                        <span
+                          class={`h-1.5 w-1.5 shrink-0 rounded-full ${flow.dotClass}`}
+                          title={flow.label}
+                        />
+                        {prov && (
+                          <span class="shrink-0 rounded bg-subtle px-1.5 py-0.5 text-[11px] font-medium text-ink-secondary">
+                            {prov}
                           </span>
-                        </div>
-
-                        <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-muted">
-                          <span>{rule.authority}</span>
-                          <span>·</span>
-                          <span>{scopeLabel}</span>
-                        </div>
-
-                        <div class="mt-2 font-mono text-xs tabular-nums text-ink-secondary">
-                          {formatSpecLine(rule)}
-                        </div>
-                      </div>
-
-                      <div class="flex shrink-0 items-center gap-2 sm:pl-4">
+                        )}
                         <a
                           href={`/exams/${rule.id}/`}
-                          class="rounded-full border border-hairline bg-surface px-3.5 py-1.5 text-xs font-medium text-ink-secondary transition-colors hover:border-gray-300 hover:bg-subtle hover:text-ink"
+                          class="truncate text-[13.5px] font-medium text-ink transition-colors group-hover:text-primary"
                         >
-                          查看原文与要求
+                          {rule.name}
                         </a>
+                        <span class="hidden shrink-0 text-[11px] text-ink-muted lg:inline">
+                          {rule.authority}
+                        </span>
+                      </div>
+
+                      <!-- Right: compact mono spec + subtle apply action -->
+                      <div class="flex shrink-0 items-center justify-between gap-4 pl-4 sm:justify-end sm:pl-0">
+                        <span class="font-mono text-[11.5px] tabular-nums text-ink-secondary">
+                          {formatCompactSpec(rule)}
+                        </span>
                         <a
                           href={`/?rule=${encodeURIComponent(rule.id)}#workbench`}
-                          class="rounded-full bg-primary-soft px-3.5 py-1.5 text-xs font-medium text-primary transition-colors hover:bg-primary hover:text-white"
+                          class="shrink-0 text-xs font-medium text-primary hover:underline"
                         >
-                          立即套用
+                          套用 →
                         </a>
                       </div>
                     </div>
@@ -252,17 +298,17 @@ function buildSearchText(rule: PhotoRule): string {
     <!-- Empty search state -->
     <div
       id="exam-empty-state"
-      class="hidden rounded-2xl border border-hairline bg-surface px-6 py-12 text-center"
+      class="hidden rounded-xl border border-hairline bg-surface px-6 py-10 text-center"
     >
-      <p class="text-sm font-medium text-ink">没有找到匹配的考试规格</p>
+      <p class="text-sm font-medium text-ink">未找到匹配的规格条目</p>
       <p class="mt-1 text-xs text-ink-secondary">
-        如果是雅思、托福、GRE 或地方临时招考，可以直接使用自定义规格模式按要求设置像素与大小。
+        可以直接前往首页使用自定义模式输入任意像素、KB 区间与格式。
       </p>
       <a
         href="/#workbench"
-        class="mt-4 inline-flex items-center rounded-full bg-primary px-4 py-2 text-xs font-medium text-white hover:bg-primary-hover"
+        class="mt-4 inline-flex items-center rounded-full bg-primary px-4 py-1.5 text-xs font-medium text-white hover:bg-primary-hover"
       >
-        前往自定义规格处理
+        前往自定义规格
       </a>
     </div>
   </main>
@@ -273,11 +319,13 @@ function buildSearchText(rule: PhotoRule): string {
 <script>
   const searchInput = document.getElementById('exam-search-input') as HTMLInputElement | null;
   const filterBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-group-btn]'));
+  const provinceBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-province-btn]'));
   const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-group-section]'));
   const rows = Array.from(document.querySelectorAll<HTMLElement>('.exam-list-row'));
   const emptyState = document.getElementById('exam-empty-state');
 
   let activeGroup = 'all';
+  let activeProvince = 'all';
 
   function applyFilter() {
     const q = (searchInput?.value ?? '').trim().toLowerCase();
@@ -285,10 +333,13 @@ function buildSearchText(rule: PhotoRule): string {
 
     for (const row of rows) {
       const group = row.dataset.group ?? '';
+      const prov = row.dataset.province ?? '';
       const haystack = row.dataset.search ?? '';
       const matchGroup = activeGroup === 'all' || group === activeGroup;
+      const matchProvince =
+        group !== 'regional' || activeProvince === 'all' || prov === activeProvince;
       const matchQuery = !q || haystack.includes(q);
-      const show = matchGroup && matchQuery;
+      const show = matchGroup && matchProvince && matchQuery;
       row.classList.toggle('hidden', !show);
       if (show) totalVisible++;
     }
@@ -313,8 +364,21 @@ function buildSearchText(rule: PhotoRule): string {
         const isActive = b === btn;
         b.setAttribute('aria-pressed', isActive ? 'true' : 'false');
         b.className = isActive
-          ? 'group-filter-btn inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors bg-primary text-white'
-          : 'group-filter-btn inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors bg-subtle text-ink-secondary hover:bg-gray-200/80 hover:text-ink';
+          ? 'group-filter-btn inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-colors bg-primary text-white'
+          : 'group-filter-btn inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-colors bg-subtle text-ink-secondary hover:bg-gray-200/80 hover:text-ink';
+      }
+      applyFilter();
+    });
+  }
+
+  for (const btn of provinceBtns) {
+    btn.addEventListener('click', () => {
+      activeProvince = btn.dataset.provinceBtn ?? 'all';
+      for (const b of provinceBtns) {
+        const isActive = b === btn;
+        b.className = isActive
+          ? 'province-filter-btn rounded-md bg-ink px-2.5 py-0.5 text-[11px] font-medium text-white'
+          : 'province-filter-btn rounded-md border border-hairline bg-surface px-2.5 py-0.5 text-[11px] font-medium text-ink-secondary hover:border-gray-300 hover:text-ink';
       }
       applyFilter();
     });

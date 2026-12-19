@@ -1,0 +1,43 @@
+{
+  "id": "ielts-neea-international",
+  "scene": "exam",
+  "name": "雅思考试（IELTS）",
+  "aliases": ["雅思", "IELTS", "留学考试"],
+  "authority": "英国文化教育协会 / 教育部教育考试院",
+  "scope": {
+    "year": null,
+    "region": "national",
+    "region_label": "国际 / 中国大陆考区"
+  },
+  "flow": "onsite",
+  "status": "verified",
+  "valid_from": null,
+  "valid_until": null,
+  "requirements": {
+    "background": {
+      "level": "V",
+      "any_of": ["white"]
+    },
+    "process_notes": [
+      {
+        "level": "P",
+        "text": "雅思考试当天须在考场由工作人员现场拍照并采集指纹，现场照片将直接印制在成绩单上，无需自带纸质照片。"
+      },
+      {
+        "level": "P",
+        "text": "如报名或院校申请需电子证件照，可用上方工具按白底常规一寸/二寸规格准备。"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "雅思考试当天流程说明（含现场照相要求）",
+      "url": "https://www.chinaielts.org/book-ielts/test-day/process-ielts",
+      "publisher": "雅思中国官方",
+      "published": null,
+      "checked": "2026-12-19",
+      "credibility": "official"
+    }
+  ],
+  "unverified": ["无需考生自行上传电子照，无公开固定像素或字节限制"]
+}

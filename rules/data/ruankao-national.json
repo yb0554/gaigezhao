@@ -1,0 +1,68 @@
+{
+  "id": "ruankao-national",
+  "scene": "exam",
+  "name": "计算机技术与软件专业技术资格考试（软考）",
+  "aliases": ["软考", "系统架构师", "软件设计师", "高项"],
+  "authority": "中国计算机技术职业资格网 / 各地软考办",
+  "scope": {
+    "year": null,
+    "region": "national",
+    "region_label": "全国（分省承办）"
+  },
+  "flow": "official_tool",
+  "status": "verified",
+  "valid_from": null,
+  "valid_until": null,
+  "requirements": {
+    "pixels": {
+      "level": "H",
+      "min": [295, 413],
+      "no_upscale": true,
+      "note": "标准一寸源照片，大于 295×413 像素"
+    },
+    "bytes": {
+      "level": "H",
+      "raw": "源图大于30K，工具转换后约10K",
+      "min": 30720
+    },
+    "format": {
+      "level": "H",
+      "any_of": ["jpeg"]
+    },
+    "background": {
+      "level": "V",
+      "any_of": ["white"]
+    },
+    "official_tool": {
+      "level": "P",
+      "name": "照片验证工具软件",
+      "platform": "windows",
+      "note": "报名系统下载官方照片验证工具，须上传经工具审核保存后的照片"
+    },
+    "process_notes": [
+      {
+        "level": "P",
+        "text": "照片用于准考证与资格证书，原则上一经上传不得修改。"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "软考报名常见问题及照片要求",
+      "url": "https://rsj.gz.gov.cn/zmhd/cjwt/rsrc/content/post_8883105.html",
+      "publisher": "广州市人社局",
+      "published": null,
+      "checked": "2026-12-19",
+      "credibility": "official_regional"
+    },
+    {
+      "title": "软考报名照片有什么要求？怎样上传照片？",
+      "url": "https://gxt.fujian.gov.cn/zwgk/ztjj/fjrkzl/ksfw/jlhd/202107/t20210709_5644338.htm",
+      "publisher": "福建省工信厅",
+      "published": "2021-07-09",
+      "checked": "2026-12-19",
+      "credibility": "official_regional"
+    }
+  ],
+  "unverified": ["各地软考办对照片近期拍摄时限的细则"]
+}

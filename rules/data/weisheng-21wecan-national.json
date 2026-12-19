@@ -1,0 +1,51 @@
+{
+  "id": "weisheng-21wecan-national",
+  "scene": "exam",
+  "name": "卫生专业技术资格与护士执业资格考试",
+  "aliases": ["护师", "护士资格", "卫生职称", "卫考"],
+  "authority": "国家卫生健康委人才交流服务中心",
+  "scope": {
+    "year": 2025,
+    "region": "national",
+    "region_label": "全国"
+  },
+  "flow": "official_tool",
+  "status": "verified",
+  "valid_from": null,
+  "valid_until": null,
+  "requirements": {
+    "pixels": {
+      "level": "H",
+      "min": [295, 413],
+      "no_upscale": true,
+      "note": "建议准备标准一寸纯白底高清源照片"
+    },
+    "format": {
+      "level": "H",
+      "any_of": ["jpeg"]
+    },
+    "background": {
+      "level": "V",
+      "any_of": ["white"]
+    },
+    "official_tool": {
+      "level": "P",
+      "name": "照片审核处理工具.exe",
+      "platform": "windows",
+      "url": "https://www.21wecan.com/wsrcw/c100214/202504/1002339.shtml",
+      "output": "一寸报名照片.jpg",
+      "note": "须在考生管理平台下载官方照片审核处理工具，处理并保存后方可上传"
+    }
+  },
+  "sources": [
+    {
+      "title": "卫生专业技术资格考试考生管理平台操作指引",
+      "url": "https://www.21wecan.com/wsrcw/c100214/202504/1002339.shtml",
+      "publisher": "国家卫生健康委人才交流服务中心",
+      "published": "2025-04-21",
+      "checked": "2026-12-19",
+      "credibility": "official"
+    }
+  ],
+  "unverified": ["源照片文件大小（KB）下限或上限"]
+}

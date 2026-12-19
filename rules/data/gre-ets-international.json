@@ -1,0 +1,39 @@
+{
+  "id": "gre-ets-international",
+  "scene": "exam",
+  "name": "GRE 考试（研究生入学考试）",
+  "aliases": ["GRE", "留学考试"],
+  "authority": "ETS / 教育部教育考试院",
+  "scope": {
+    "year": null,
+    "region": "national",
+    "region_label": "国际 / 中国大陆考区"
+  },
+  "flow": "onsite",
+  "status": "verified",
+  "valid_from": null,
+  "valid_until": null,
+  "requirements": {
+    "background": {
+      "level": "V",
+      "any_of": ["white"]
+    },
+    "process_notes": [
+      {
+        "level": "P",
+        "text": "线下考场于检入时现场拍照核验身份；在家考（Home Edition）由远程监考系统摄像头采集。"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "教育部教育考试院 GRE 报名网站",
+      "url": "https://gre.neea.cn/",
+      "publisher": "教育部教育考试院",
+      "published": null,
+      "checked": "2026-12-19",
+      "credibility": "official"
+    }
+  ],
+  "unverified": ["由考场或远程监考采像，无公开考生自传像素或字节要求"]
+}

@@ -1,0 +1,63 @@
+{
+  "id": "cet-neea-general",
+  "scene": "exam",
+  "name": "全国大学英语四、六级考试（CET）",
+  "aliases": ["四六级", "CET-4", "CET-6", "英语四级", "英语六级"],
+  "authority": "教育部教育考试院 / 高校教务处",
+  "scope": {
+    "year": 2025,
+    "region": "national",
+    "region_label": "全国（各高校教务处采集）"
+  },
+  "flow": "direct_upload",
+  "status": "verified",
+  "valid_from": null,
+  "valid_until": null,
+  "requirements": {
+    "pixels": {
+      "level": "H",
+      "exact": [144, 192],
+      "aspect": "3:4",
+      "no_upscale": true,
+      "note": "常见高校教务系统采集规格为 144×192 像素（部分高校为 240×320），以本校通知为准"
+    },
+    "bytes": {
+      "level": "H",
+      "raw": "不超过60K",
+      "max": 60000
+    },
+    "format": {
+      "level": "H",
+      "any_of": ["jpeg"]
+    },
+    "background": {
+      "level": "V",
+      "any_of": ["white", "blue"],
+      "preferred": "white"
+    },
+    "composition": {
+      "level": "V",
+      "notes": [
+        "头上部空 1/10，头部含颈占 7/10，肩部占 2/10",
+        "正面免冠、不得拉伸变形"
+      ]
+    },
+    "process_notes": [
+      {
+        "level": "P",
+        "text": "全日制在校生照片多由学校学籍库统一导入，缺照或替换请以本校教务处当次通知为准。"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "关于2025年上半年全国大学英语四、六级考试（含口试）报名照片上传的通知（高校样本）",
+      "url": "https://jwb.xujc.com/2025/0303/c3392a158404/page.htm",
+      "publisher": "高校教务部公开通知",
+      "published": "2025-03-03",
+      "checked": "2026-12-19",
+      "credibility": "official_regional"
+    }
+  ],
+  "unverified": ["不同高校教务系统像素（144×192 或 240×320）及背景底色差异"]
+}

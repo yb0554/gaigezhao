@@ -1,0 +1,49 @@
+{
+  "id": "zhejiang-gwy-zjks",
+  "scene": "exam",
+  "name": "浙江省公务员考试录用",
+  "aliases": ["浙江省考", "浙江公务员"],
+  "authority": "浙江省公务员考试录用网",
+  "scope": {
+    "year": null,
+    "region": "CN-ZJ",
+    "region_label": "浙江省"
+  },
+  "flow": "official_tool",
+  "status": "verified",
+  "valid_from": null,
+  "valid_until": null,
+  "requirements": {
+    "pixels": {
+      "level": "H",
+      "min": [295, 413],
+      "no_upscale": true
+    },
+    "format": {
+      "level": "H",
+      "any_of": ["jpeg"]
+    },
+    "background": {
+      "level": "V",
+      "any_of": ["white", "blue"]
+    },
+    "official_tool": {
+      "level": "P",
+      "name": "浙江省考照片审核处理工具",
+      "platform": "windows",
+      "url": "http://gwy.zjks.gov.cn/zjgwy/website/queryDetail.htm?mkxh=2&tzid=18639",
+      "note": "须使用报名系统提供的照片处理工具审核处理后上传"
+    }
+  },
+  "sources": [
+    {
+      "title": "浙江省公务员考试录用网报考与照片说明",
+      "url": "http://gwy.zjks.gov.cn/zjgwy/website/queryDetail.htm?mkxh=2&tzid=18639",
+      "publisher": "浙江省公务员考试录用网",
+      "published": null,
+      "checked": "2026-12-19",
+      "credibility": "official_regional"
+    }
+  ],
+  "unverified": ["源照片文件大小（KB）及近期拍摄时间要求"]
+}

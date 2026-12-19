@@ -1,0 +1,59 @@
+{
+  "id": "cpta-professional-national",
+  "scene": "exam",
+  "name": "全国专业技术人员资格考试（一建 / 经济师 / 社工等）",
+  "aliases": ["一级建造师", "经济师", "中国人事考试网", "一建", "中级经济师", "造价师"],
+  "authority": "中国人事考试网",
+  "scope": {
+    "year": null,
+    "region": "national",
+    "region_label": "全国"
+  },
+  "flow": "official_tool",
+  "status": "verified",
+  "valid_from": null,
+  "valid_until": null,
+  "requirements": {
+    "pixels": {
+      "level": "H",
+      "min": [295, 413],
+      "no_upscale": true,
+      "note": "源照片不低于 295×413 像素（1寸标准）"
+    },
+    "bytes": {
+      "level": "H",
+      "raw": "大于10KB，工具保存后约10K",
+      "min": 10240
+    },
+    "format": {
+      "level": "H",
+      "any_of": ["jpeg"]
+    },
+    "background": {
+      "level": "V",
+      "any_of": ["white"]
+    },
+    "no_retouch": {
+      "level": "A",
+      "note": "严禁过度美化、修饰或放大模糊小图"
+    },
+    "official_tool": {
+      "level": "P",
+      "name": "中国人事考试网照片审核处理工具",
+      "platform": "windows",
+      "url": "http://www.cpta.com.cn/",
+      "note": "须在电脑端解压运行 Photoprocess.exe，仅审核通过保存后的照片可上传"
+    }
+  },
+  "sources": [
+    {
+      "title": "中国人事考试网照片审核处理说明",
+      "url": "http://www.cpta.com.cn/",
+      "publisher": "中国人事考试网",
+      "published": null,
+      "checked": "2026-12-19",
+      "credibility": "official"
+    }
+  ],
+  "unverified": ["工具输出文件的具体像素与 DPI 内部参数"]
+}

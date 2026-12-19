@@ -1,0 +1,48 @@
+{
+  "id": "guangzhou-shebaoka",
+  "scene": "civil",
+  "name": "广州市社会保障卡制卡证件照",
+  "aliases": ["广州社保卡", "社保卡照片", "社保卡回执"],
+  "authority": "广州市人力资源和社会保障局",
+  "scope": {
+    "year": null,
+    "region": "CN-GD",
+    "region_label": "广东省广州市"
+  },
+  "flow": "receipt",
+  "status": "verified",
+  "valid_from": null,
+  "valid_until": null,
+  "requirements": {
+    "pixels": {
+      "level": "H",
+      "exact": [358, 441],
+      "no_upscale": true
+    },
+    "dpi": {
+      "level": "H",
+      "exact": 350
+    },
+    "background": {
+      "level": "V",
+      "any_of": ["white"]
+    },
+    "process_notes": [
+      {
+        "level": "P",
+        "text": "制卡须按要求提交广东省社会保障卡数码照片回执。"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "广州市社会保障卡照片规格要求",
+      "url": "https://rsj.gz.gov.cn/ywzt/shbz/gzsshbzk/fwzy/bmwd/content/post_6857904.html",
+      "publisher": "广州市人社局",
+      "published": null,
+      "checked": "2026-12-19",
+      "credibility": "official_regional"
+    }
+  ],
+  "unverified": ["文件格式、文件大小（KB）上下限及具体回执办理渠道细节"]
+}

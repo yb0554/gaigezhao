@@ -1,0 +1,66 @@
+{
+  "id": "kaoyan-chsi-national",
+  "scene": "exam",
+  "name": "全国硕士研究生招生考试（网上确认）",
+  "aliases": ["考研", "研招网", "研究生考试"],
+  "authority": "中国研究生招生信息网（学信网）",
+  "scope": {
+    "year": null,
+    "region": "national",
+    "region_label": "全国",
+    "batch": "网上确认"
+  },
+  "flow": "direct_upload",
+  "status": "verified",
+  "valid_from": null,
+  "valid_until": null,
+  "requirements": {
+    "pixels": {
+      "level": "H",
+      "aspect": "3:4",
+      "no_upscale": true,
+      "note": "宽高比例 3:4，具体像素以各省报考点公告为准"
+    },
+    "bytes": {
+      "level": "H",
+      "raw": "建议不超过10M",
+      "max": 10000000
+    },
+    "format": {
+      "level": "H",
+      "any_of": ["jpeg"]
+    },
+    "background": {
+      "level": "V",
+      "any_of": ["white", "blue"],
+      "note": "蓝色或白色背景，具体以报考点要求为准"
+    },
+    "composition": {
+      "level": "V",
+      "notes": [
+        "眼睛距上边沿 30%–50%",
+        "头部和肩部占整张照片不小于 2/3",
+        "人像水平居中、双肩平衡"
+      ]
+    },
+    "recency": {
+      "level": "A",
+      "months": 3
+    },
+    "no_retouch": {
+      "level": "A",
+      "note": "不得使用 PS 等软件修饰人像特征，不得翻拍"
+    }
+  },
+  "sources": [
+    {
+      "title": "上传的个人照片要求有哪些？_学信网帮助中心",
+      "url": "https://kl.chsi.com.cn/wap/help/ckjjfa.action?id=ugyrc2z5yh2bz6qc",
+      "publisher": "学信网 / 研招网",
+      "published": null,
+      "checked": "2026-12-19",
+      "credibility": "official"
+    }
+  ],
+  "unverified": ["各省及报考点具体像素尺寸与底色细则"]
+}

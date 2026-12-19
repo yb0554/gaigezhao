@@ -1,0 +1,48 @@
+{
+  "id": "guangdong-gwy-rsks",
+  "scene": "exam",
+  "name": "广东省公务员考务（广东人事考试网）",
+  "aliases": ["广东省考", "广东公务员"],
+  "authority": "广东省人事考试局",
+  "scope": {
+    "year": 2026,
+    "region": "CN-GD",
+    "region_label": "广东省"
+  },
+  "flow": "official_tool",
+  "status": "verified",
+  "valid_from": null,
+  "valid_until": null,
+  "requirements": {
+    "pixels": {
+      "level": "H",
+      "min": [295, 413],
+      "no_upscale": true
+    },
+    "format": {
+      "level": "H",
+      "any_of": ["jpeg"]
+    },
+    "background": {
+      "level": "V",
+      "any_of": ["blue", "white"]
+    },
+    "official_tool": {
+      "level": "P",
+      "name": "官方照片处理工具",
+      "platform": "windows",
+      "note": "报名确认阶段须使用官方照片处理工具裁剪保存后上传"
+    }
+  },
+  "sources": [
+    {
+      "title": "广东省人事考试网公务员考录报名确认须知",
+      "url": "https://rsks.gd.gov.cn/wsbs/gwyks/2026/2027gjgwy/content/post_4973079.html",
+      "publisher": "广东省人事考试局",
+      "published": null,
+      "checked": "2026-12-19",
+      "credibility": "official_regional"
+    }
+  ],
+  "unverified": ["源照片文件大小（KB）下限或上限"]
+}
