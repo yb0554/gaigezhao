@@ -1,0 +1,265 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gaigezhao.org/schemas/rule.v1.schema.json",
+  "title": "GaiGeZhao Photo Specification Rule",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "scene",
+    "name",
+    "authority",
+    "scope",
+    "flow",
+    "status",
+    "requirements",
+    "sources"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{2,63}$",
+      "description": "唯一规则 ID（kebab-case），同时作为考试专题页 slug"
+    },
+    "scene": {
+      "type": "string",
+      "enum": ["exam", "civil", "general"],
+      "description": "场景分类：exam 考试报名 | civil 政务办事 | general 通用证件照"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 2,
+      "description": "官方或标准中文名称"
+    },
+    "aliases": {
+      "type": "array",
+      "items": { "type": "string" },
+      "default": []
+    },
+    "authority": {
+      "type": "string",
+      "minLength": 2,
+      "description": "主管机构或发布部门"
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["region"],
+      "properties": {
+        "year": { "type": ["integer", "null"], "minimum": 2020, "maximum": 2035 },
+        "region": {
+          "type": "string",
+          "description": "national 或 ISO 3166-2 风格地区码（如 CN-SH、CN-HL、CN-GD-SZ）"
+        },
+        "region_label": { "type": "string", "description": "地区中文展示名，如 全国 / 上海市" },
+        "batch": { "type": ["string", "null"] },
+        "applies_to": { "type": ["string", "null"] }
+      }
+    },
+    "flow": {
+      "type": "string",
+      "enum": ["direct_upload", "official_tool", "official_app", "onsite", "receipt"],
+      "description": "最终文件提交流程类型"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["verified", "unverified", "expired", "superseded"]
+    },
+    "valid_from": { "type": ["string", "null"], "format": "date" },
+    "valid_until": { "type": ["string", "null"], "format": "date" },
+    "requirements": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "pixels": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["level"],
+          "properties": {
+            "level": { "const": "H" },
+            "exact": {
+              "type": "array",
+              "items": { "type": "integer", "minimum": 50, "maximum": 4000 },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "min": {
+              "type": "array",
+              "items": { "type": "integer", "minimum": 50, "maximum": 4000 },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "max": {
+              "type": "array",
+              "items": { "type": "integer", "minimum": 50, "maximum": 4000 },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "aspect": { "type": "string", "description": "如 3:4 或 5:7" },
+            "no_upscale": { "type": "boolean", "default": true },
+            "note": { "type": "string" }
+          }
+        },
+        "bytes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["level", "raw"],
+          "properties": {
+            "level": { "const": "H" },
+            "raw": { "type": "string", "description": "官方原文写法，如 2-20K / 不大于200K" },
+            "min": { "type": "integer", "minimum": 1 },
+            "max": { "type": "integer", "minimum": 1 },
+            "note": { "type": "string" }
+          }
+        },
+        "format": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["level", "any_of"],
+          "properties": {
+            "level": { "const": "H" },
+            "any_of": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "type": "string", "enum": ["jpeg", "png", "webp"] }
+            },
+            "extension": { "type": "string" }
+          }
+        },
+        "dpi": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["level"],
+          "properties": {
+            "level": { "type": "string", "enum": ["H", "V"] },
+            "exact": { "type": "integer", "minimum": 72, "maximum": 600 },
+            "min": { "type": "integer", "minimum": 72, "maximum": 600 }
+          }
+        },
+        "alpha": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["level", "required"],
+          "properties": {
+            "level": { "const": "H" },
+            "required": { "type": "boolean" },
+            "note": { "type": "string" }
+          }
+        },
+        "background": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["level", "any_of"],
+          "properties": {
+            "level": { "type": "string", "enum": ["H", "V"] },
+            "any_of": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "type": "string", "enum": ["white", "blue", "red", "transparent"] }
+            },
+            "preferred": { "type": "string", "enum": ["white", "blue", "red", "transparent"] },
+            "allow_replace": { "type": "boolean", "default": true },
+            "note": { "type": "string" }
+          }
+        },
+        "filename": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["level", "pattern"],
+          "properties": {
+            "level": { "const": "H" },
+            "pattern": { "type": "string" },
+            "note": { "type": "string" }
+          }
+        },
+        "composition": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["level", "notes"],
+          "properties": {
+            "level": { "const": "V" },
+            "notes": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "recency": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["level", "months"],
+          "properties": {
+            "level": { "const": "A" },
+            "months": { "type": "integer", "minimum": 1, "maximum": 24 }
+          }
+        },
+        "no_retouch": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["level"],
+          "properties": {
+            "level": { "const": "A" },
+            "note": { "type": "string" }
+          }
+        },
+        "official_tool": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["level", "name"],
+          "properties": {
+            "level": { "const": "P" },
+            "name": { "type": "string" },
+            "platform": { "type": "string" },
+            "url": { "type": "string", "format": "uri" },
+            "output": { "type": "string" },
+            "note": { "type": "string" }
+          }
+        },
+        "process_notes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["level", "text"],
+            "properties": {
+              "level": { "const": "P" },
+              "text": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title", "url", "checked", "credibility"],
+        "properties": {
+          "title": { "type": "string" },
+          "url": { "type": "string", "format": "uri" },
+          "publisher": { "type": "string" },
+          "published": { "type": ["string", "null"] },
+          "checked": { "type": "string", "format": "date" },
+          "credibility": { "type": "string", "enum": ["official", "official_regional", "secondary"] },
+          "quote": { "type": "string" }
+        }
+      }
+    },
+    "unverified": {
+      "type": "array",
+      "items": { "type": "string" },
+      "default": []
+    },
+    "faq": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["q", "a"],
+        "properties": {
+          "q": { "type": "string" },
+          "a": { "type": "string" }
+        }
+      },
+      "default": []
+    },
+    "notes": { "type": "string" }
+  }
+}

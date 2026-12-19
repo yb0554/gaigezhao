@@ -1,0 +1,231 @@
+# 阶段1 规则样本（草案，不供产品直接使用）。核查日 2026-12-19。
+# 字节换算暂按原文记录，见 README“待定问题”。
+
+- id: gwy-2027-central-confirm
+  scene: exam
+  name: 中央机关及其直属机构2027年度考试录用公务员（报名确认）
+  aliases: [国考, 公务员考试]
+  authority: 国家公务员局
+  scope: { year: 2027, region: national, batch: 报名确认 }
+  flow: official_tool
+  status: verified
+  requirements:
+    pixels: { level: H, min: [295, 413], note: 源照片要求 }
+    format: { level: H, any_of: [jpeg] }
+    background: { level: V, any_of: [blue, white] }
+    no_upscale: { level: H, note: 禁止将像素不足的照片放大后使用 }
+    no_retouch: { level: A }
+    official_tool: { level: P, name: 照片处理工具, platform: windows, output: "报名照片.JPG 约10K", url: "http://gwy.cpta.com.cn/gagwy/qa_downzpclgj.jsp" }
+  sources:
+    - title: 照片处理工具使用说明（2027年度报名确认及准考证打印平台）
+      url: http://gwy.cpta.com.cn/gagwy/qa_downzpclgj.jsp
+      checked: 2026-12-19
+      credibility: official
+  unverified: [网上报名（非确认阶段）是否另有照片要求]
+
+- id: kjzc-mof-current
+  scene: exam
+  name: 全国会计专业技术资格考试（初级、中级）
+  aliases: [会计职称, 初级会计, 中级会计]
+  authority: 财政部会计财务评价中心
+  scope: { year: null, region: national }
+  flow: official_tool
+  status: verified
+  requirements:
+    pixels: { level: H, min: [295, 413] }
+    bytes: { level: H, min_raw: ">10KB" }
+    format: { level: H, any_of: [jpeg] }
+    background: { level: V, any_of: [white, blue, red], preferred: white }
+  sources:
+    - title: 全国会计人员统一服务管理平台操作手册（照片信息维护）
+      url: https://kzp.mof.gov.cn/manual.html
+      published: null
+      checked: 2026-12-19
+      credibility: official
+    - title: 关于2021年度全国会计专业技术初级、高级资格考试…（含照片审核处理工具要求，白底）
+      url: https://kzp.mof.gov.cn/content.jsp?infoid=1674&class_id=01_01&child_class_id=
+      published: 2021
+      checked: 2026-12-19
+      credibility: official
+  unverified: [2027年度报名简章原文, 当前是否仍强制使用离线审核工具（手册显示系统内可在线裁剪）]
+
+- id: cpa-2026-national
+  scene: exam
+  name: 注册会计师全国统一考试
+  aliases: [CPA, 注会]
+  authority: 中国注册会计师协会
+  scope: { year: 2026, region: national, applies_to: 首次报名人员 }
+  flow: direct_upload
+  status: verified
+  valid_from: 2026-03-11
+  valid_until: 2026-12-31
+  requirements:
+    pixels: { level: H, exact: [178, 220] }
+    bytes: { level: H, raw: "2-20K", min: 2048, max: 20000 }
+    format: { level: H, any_of: [jpeg] }
+    dpi: { level: H, min: 96 }
+    background: { level: V, any_of: [white] }
+    recency: { level: A, months: 12 }
+    composition: { level: V, notes: [1寸正面免冠, 同步用于准考证和合格证书] }
+  sources:
+    - title: 中注协有关负责人就2026年注册会计师全国统一考试报名相关事项答记者问
+      url: https://www.cicpa.org.cn/xxfb/news/202603/t20260311_65853.html
+      published: 2026-03-11
+      checked: 2026-12-19
+      credibility: official
+  unverified: []
+
+- id: ntce-2026h2-hlj
+  scene: exam
+  name: 中小学教师资格考试（黑龙江2026下半年面试）
+  aliases: [教资, 教师资格证]
+  authority: 黑龙江省招生考试院
+  scope: { year: 2026, region: CN-HL, batch: 下半年面试 }
+  flow: direct_upload
+  status: verified
+  valid_from: 2026-10-26
+  valid_until: 2026-12-31
+  requirements:
+    bytes: { level: H, raw: "不大于200k", max: 200000 }
+    format: { level: H, any_of: [jpeg] }
+    background: { level: V, any_of: [white] }
+    recency: { level: A, months: 6 }
+    no_retouch: { level: A, note: 不得存在涂抹痕迹，不得进行任何修图处理，严禁美颜加工，不得翻拍已有照片 }
+    composition: { level: V, notes: [显示头部和肩的上部, 不允许佩戴帽子/头巾/发带/墨镜] }
+  sources:
+    - title: 黑龙江省2026年下半年中小学教师资格面试公告
+      url: https://www.hlj.gov.cn/
+      published: 2026-10-26
+      checked: 2026-12-19
+      credibility: official_regional
+  unverified: [黑龙江页面固定直链需补录, 像素尺寸由报名系统裁剪框控制]
+
+- id: psc-202605-shanghai
+  scene: exam
+  name: 普通话水平测试（上海2026年5月）
+  aliases: [普通话, PSC]
+  authority: 上海市教育考试院
+  scope: { year: 2026, region: CN-SH, batch: 2026年5月 }
+  flow: direct_upload
+  status: verified
+  valid_from: 2026-04-27
+  valid_until: 2026-06-30
+  requirements:
+    pixels: { level: H, exact: [390, 567] }
+    bytes: { level: H, raw: "不超过1MB", max: 1000000 }
+    format: { level: H, any_of: [jpeg] }
+    background: { level: V, any_of: [white], note: 白底为宜 }
+    onsite_note: { level: P, note: 网报照片仅用于准考证打印，证书照片须测试当天现场采集 }
+  sources:
+    - title: 2026年5月普通话水平测试报名即将开始（上海市教育考试院）
+      url: https://cdn.shanghai.gov.cn/nw17239/20260427/9f9f66f780e349cb8723f994d21aea0c.html
+      published: 2026-04-27
+      checked: 2026-12-19
+      credibility: official_regional
+  unverified: []
+
+- id: tax-2026-national
+  scene: exam
+  name: 全国税务师职业资格考试
+  aliases: [税务师]
+  authority: 中国注册税务师协会
+  scope: { year: 2026, region: national }
+  flow: official_tool
+  status: verified
+  requirements:
+    pixels: { level: H, exact: [295, 413] }
+    format: { level: H, any_of: [jpeg] }
+    background: { level: V, any_of: [white] }
+    immutable: { level: P, note: 首次报名完成后及后续报名期内不得更换 }
+    official_tool: { level: P, name: 照片处理工具, note: 报名系统首页问题解答栏目下载 }
+  sources:
+    - title: 中国注册税务师协会 2026年度税务师职业资格考试报名公告
+      url: https://www.cctaa.cn/zxtz/202604/t20260429_1157571.html
+      published: 2026-04-29
+      checked: 2026-12-19
+      credibility: official
+  unverified: [文件大小要求, 工具输出规格]
+
+- id: fakao-2026-national
+  scene: exam
+  name: 国家统一法律职业资格考试
+  aliases: [法考, 司法考试]
+  authority: 司法部
+  scope: { year: 2026, region: national }
+  flow: direct_upload
+  status: verified
+  valid_until: 2026-12-31
+  requirements:
+    pixels: { level: H, exact: [413, 626] }
+    background: { level: V, any_of: [red, blue, white] }
+    recency: { level: A, months: 3 }
+  sources:
+    - title: 2026年国家统一法律职业资格考试公告
+      url: https://www.moj.gov.cn/pub/sfbgw/zwxxgk/fdzdgknr/fdzdgknrtzwj/202606/t20260605_536058.html
+      published: 2026-06-04
+      checked: 2026-12-19
+      credibility: official
+  unverified: [文件大小, 格式, 报名系统内是否提供处理工具]
+
+- id: ncre-2025h1-shenzhen
+  scene: exam
+  name: 全国计算机等级考试（深圳考区）
+  aliases: [NCRE, 计算机二级]
+  authority: 深圳市（广东省教育考试院要求）
+  scope: { year: 2025, region: CN-GD-SZ, batch: 上半年第75次 }
+  flow: direct_upload
+  status: expired
+  requirements:
+    pixels: { level: H, min: [144, 192] }
+    bytes: { level: H, raw: "20KB-200KB" }
+    format: { level: H, any_of: [jpeg], extension: .jpg }
+    background: { level: V, any_of: [white] }
+    filename: { level: H, pattern: "{id_number}.jpg", note: 与报名证件号码一致，注意全半角 }
+  sources:
+    - title: 2025年上半年（第75次）全国计算机等级考试（NCRE）深圳考区报考简章
+      url: https://www.sz.gov.cn/ztfw/jyly/wyk/content/post_11923850.html
+      published: 2025
+      checked: 2026-12-19
+      credibility: official_regional
+  unverified: [其他省份, 2026年次]
+
+- id: yishi-nmec-current
+  scene: exam
+  name: 医师资格考试
+  aliases: [执业医师, 医考]
+  authority: 国家医学考试中心
+  scope: { year: null, region: national }
+  flow: official_tool
+  status: verified
+  requirements:
+    size_class: { level: H, value: 小2寸, note: 像素未公开 }
+    bytes: { level: H, raw: "<30kb" }
+    format: { level: H, any_of: [jpeg] }
+    background: { level: V, any_of: [white] }
+    recency: { level: A, months: 6 }
+    official_tool: { level: P, name: 医考报名照片检测工具, note: 报名系统不接受未经工具检测的照片 }
+  sources:
+    - title: 国家医学考试网 网上报名须知
+      url: https://www2.nmec.org.cn/wangbao/nme/sp/root/index/doc1.html
+      checked: 2026-12-19
+      credibility: official
+
+- id: driver-license-beijing
+  scene: civil
+  name: 机动车驾驶证照片（北京）
+  authority: 北京市公安局公安交通管理局
+  scope: { region: CN-BJ }
+  flow: official_app
+  status: verified
+  requirements:
+    pixels: { level: H, exact: [520, 756] }
+    bytes: { level: H, raw: "不超过300K" }
+    format: { level: H, any_of: [png] }
+    alpha: { level: H, required: true, note: 32位带透明通道，背景透明化，人像边缘无明显失真 }
+    no_retouch: { level: A }
+  sources:
+    - title: 机动车驾驶证照片要求
+      url: https://jtgl.beijing.gov.cn/jgj/93950/bszn/325741235/index.html
+      checked: 2026-12-19
+      credibility: official_regional
+  notes: 透明背景必须抠图，是规则明确要求处理背景的少数场景

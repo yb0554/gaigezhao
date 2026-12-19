@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' blob: data:; connect-src 'self'; img-src 'self' blob: data:;">
+  <title>GaiGeZhao Stage 2 PoC Runner</title>
+</head>
+<body>
+<pre id="out">Running...</pre>
+<script>
+// ---------- 1. Binary Parsers & Injectors (Zero Dependencies) ----------
+function sniffFormat(u8) {
+  if (u8.length < 12) return 'unknown';
+  if (u8[0] === 0xFF && u8[1] === 0xD8 && u8[2] === 0xFF) return 'jpeg';
+  if (u8[0] === 0x89 && u8[1] === 0x50 && u8[2] === 0x4E && u8[3] === 0x47) return 'png';
+  if (u8[0] === 0x52 && u8[1] === 0x49 && u8[2] === 0x46 && u8[3] === 0x46 &&
+      u8[8] === 0x57 && u8[9] === 0x45 && u8[10] === 0x42 && u8[11] === 0x50) return 'webp';
+  return 'unknown';
+}
+
+function inspectJpeg(u8) {
+  if (sniffFormat(u8) !== 'jpeg') return { valid: false };
+  let i = 2, hasExif = false, dpiX = null, dpiY = null, width = null, height = null;
+  while (i + 4 < u8.length) {
+    if (u8[i] !== 0xFF) break;
+    const marker = u8[i + 1];
+    if (marker === 0xDA || marker === 0xD9) break; // SOS / EOI
+    const len = (u8[i + 2] << 8) | u8[i + 3];
+    if (marker === 0xE1 && len >= 8) {
+      const tag = String.fromCharCode(u8[i+4], u8[i+5], u8[i+6], u8[i+7]);
+      if (tag === 'Exif') hasExif = true;
+    }
+    if (marker === 0xE0 && len >= 16) {
+      const tag = String.fromCharCode(u8[i+4], u8[i+5], u8[i+6], u8[i+7]);
+      if (tag === 'JFIF') {
+        const units = u8[i + 11];
+        const xd = (u8[i + 12] << 8) | u8[i + 13];
+        const yd = (u8[i + 14] << 8) | u8[i + 15];
+        if (units === 1) { dpiX = xd; dpiY = yd; }
+      }
+    }
+    if ((marker >= 0xC0 && marker <= 0xC3) && len >= 7) {
+      height = (u8[i + 5] << 8) | u8[i + 6];
+      width = (u8[i + 7] << 8) | u8[i + 8];
+    }
+    i += 2 + len;
+  }
+  return { valid: width !== null, format: 'jpeg', width, height, dpiX, dpiY, hasExif, bytes: u8.length };
+}
+
+function setJpegDpi(u8, dpi) {
+  // Replace existing APP0 JFIF or insert after SOI
+  const app0 = new Uint8Array([
+    0xFF, 0xE0, 0x00, 0x10,
+    0x4A, 0x46, 0x49, 0x46, 0x00, // JFIF\0
+    0x01, 0x01,                   // version 1.1
+    0x01,                         // units = DPI
+    (dpi >> 8) & 0xFF, dpi & 0xFF,
+    (dpi >> 8) & 0xFF, dpi & 0xFF,
+    0x00, 0x00                    // no thumbnail
+  ]);
+  if (u8[2] === 0xFF && u8[3] === 0xE0) {
+    const oldLen = (u8[4] << 8) | u8[5];
+    const rest = u8.slice(2 + 2 + oldLen);
+    const out = new Uint8Array(2 + app0.length + rest.length);
+    out.set(u8.slice(0, 2), 0);
+    out.set(app0, 2);
+    out.set(rest, 2 + app0.length);
+    return out;
+  }
+  const out = new Uint8Array(u8.length + app0.length);
+  out.set(u8.slice(0, 2), 0);
+  out.set(app0, 2);
+  out.set(u8.slice(2), 2 + app0.length);
+  return out;
+}
+
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+function crc32(bytes) {
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+
+function setPngDpi(u8, dpi) {
+  const ppm = Math.round(dpi / 0.0254);
+  const chunk = new Uint8Array(4 + 4 + 9 + 4);
+  const dv = new DataView(chunk.buffer);
+  dv.setUint32(0, 9);
+  chunk.set([0x70, 0x48, 0x59, 0x73], 4); // pHYs
+  dv.setUint32(8, ppm);
+  dv.setUint32(12, ppm);
+  chunk[16] = 1; // meter
+  dv.setUint32(17, crc32(chunk.subarray(4, 17)));
+  // Insert right after IHDR (8 byte sig + 25 byte IHDR = 33)
+  const out = new Uint8Array(u8.length + chunk.length);
+  out.set(u8.subarray(0, 33), 0);
+  out.set(chunk, 33);
+  out.set(u8.subarray(33), 33 + chunk.length);
+  return out;
+}
+
+function inspectPng(u8) {
+  if (sniffFormat(u8) !== 'png') return { valid: false };
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  const width = dv.getUint32(16), height = dv.getUint32(20), colorType = u8[25];
+  let i = 8, dpiX = null, dpiY = null;
+  while (i + 12 <= u8.length) {
+    const len = dv.getUint32(i);
+    const type = String.fromCharCode(u8[i+4], u8[i+5], u8[i+6], u8[i+7]);
+    if (type === 'pHYs' && len === 9 && u8[i + 16] === 1) {
+      dpiX = Math.round(dv.getUint32(i + 8) * 0.0254);
+      dpiY = Math.round(dv.getUint32(i + 12) * 0.0254);
+    }
+    i += 12 + len;
+  }
+  return { valid: true, format: 'png', width, height, hasAlpha: (colorType === 6 || colorType === 4), dpiX, dpiY, bytes: u8.length };
+}
+
+// ---------- 2. Interval Encoder (Canvas Binary Search) ----------
+async function canvasToU8(canvas, mime, quality) {
+  const blob = await new Promise(res => canvas.toBlob(res, mime, quality));
+  return new Uint8Array(await blob.arrayBuffer());
+}
+
+async function encodeToSpec(bitmap, spec) {
+  const t0 = performance.now();
+  const srcW = bitmap.width, srcH = bitmap.height;
+  let targetW = spec.exact ? spec.exact[0] : srcW;
+  let targetH = spec.exact ? spec.exact[1] : srcH;
+
+  if (spec.exact && spec.noUpscale && (srcW < targetW || srcH < targetH)) {
+    return { ok: false, reason: 'upscale_forbidden', src: [srcW, srcH], required: spec.exact, ms: +(performance.now() - t0).toFixed(1) };
+  }
+  if (spec.minPixels && (srcW < spec.minPixels[0] || srcH < spec.minPixels[1])) {
+    return { ok: false, reason: 'below_min_pixels', src: [srcW, srcH], required: spec.minPixels, ms: +(performance.now() - t0).toFixed(1) };
+  }
+
+  // Center-crop to target aspect ratio
+  const targetRatio = targetW / targetH;
+  const srcRatio = srcW / srcH;
+  let sx = 0, sy = 0, sw = srcW, sh = srcH;
+  if (srcRatio > targetRatio) {
+    sw = Math.round(srcH * targetRatio);
+    sx = Math.round((srcW - sw) / 2);
+  } else {
+    sh = Math.round(srcW / targetRatio);
+    sy = Math.round((srcH - sh) / 2);
+  }
+
+  const canvas = document.createElement('canvas');
+  canvas.width = targetW;
+  canvas.height = targetH;
+  const ctx = canvas.getContext('2d');
+  if (spec.format === 'jpeg') {
+    ctx.fillStyle = spec.flattenBg || '#FFFFFF';
+    ctx.fillRect(0, 0, targetW, targetH);
+  }
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(bitmap, sx, sy, sw, sh, 0, 0, targetW, targetH);
+
+  if (spec.format === 'png') {
+    let u8 = await canvasToU8(canvas, 'image/png');
+    if (spec.dpi) u8 = setPngDpi(u8, spec.dpi);
+    const meta = inspectPng(u8);
+    const okMax = !spec.maxBytes || meta.bytes <= spec.maxBytes;
+    const okMin = !spec.minBytes || meta.bytes >= spec.minBytes;
+    return { ok: okMax && okMin, reason: okMax && okMin ? 'pass' : (!okMax ? 'above_max' : 'below_min'), meta, ms: +(performance.now() - t0).toFixed(1) };
+  }
+
+  // JPEG interval binary search
+  const minB = spec.minBytes || 0;
+  const maxB = spec.maxBytes || Infinity;
+  let lo = 0.05, hi = 0.99, best = null, bestQ = null, iters = 0;
+
+  // Quick check high quality first
+  let hiU8 = await canvasToU8(canvas, 'image/jpeg', hi);
+  if (spec.dpi) hiU8 = setJpegDpi(hiU8, spec.dpi);
+  iters++;
+  if (hiU8.length <= maxB) {
+    if (hiU8.length >= minB) {
+      best = hiU8; bestQ = hi;
+    } else {
+      return { ok: false, reason: 'below_min_even_at_q99', closestBytes: hiU8.length, minBytes: minB, meta: inspectJpeg(hiU8), iters, ms: +(performance.now() - t0).toFixed(1) };
+    }
+  } else {
+    // Check lowest quality
+    let loU8 = await canvasToU8(canvas, 'image/jpeg', lo);
+    if (spec.dpi) loU8 = setJpegDpi(loU8, spec.dpi);
+    iters++;
+    if (loU8.length > maxB) {
+      return { ok: false, reason: 'above_max_even_at_q05', closestBytes: loU8.length, maxBytes: maxB, meta: inspectJpeg(loU8), iters, ms: +(performance.now() - t0).toFixed(1) };
+    }
+    if (loU8.length >= minB) { best = loU8; bestQ = lo; }
+    for (let step = 0; step < 8; step++) {
+      const mid = (lo + hi) / 2;
+      let u8 = await canvasToU8(canvas, 'image/jpeg', mid);
+      if (spec.dpi) u8 = setJpegDpi(u8, spec.dpi);
+      iters++;
+      if (u8.length <= maxB) {
+        lo = mid;
+        if (u8.length >= minB) { best = u8; bestQ = mid; }
+      } else {
+        hi = mid;
+      }
+    }
+  }
+
+  if (!best) {
+    return { ok: false, reason: 'no_quality_in_interval', iters, ms: +(performance.now() - t0).toFixed(1) };
+  }
+  return { ok: true, reason: 'pass', quality: +bestQ.toFixed(3), iters, meta: inspectJpeg(best), ms: +(performance.now() - t0).toFixed(1) };
+}
+
+// ---------- 3. Traditional Solid-Color Background Replacement (E5) ----------
+function replaceSolidBg(bitmap, targetRgb, tolHard = 36, tolSoft = 62) {
+  const t0 = performance.now();
+  const w = bitmap.width, h = bitmap.height;
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const ctx = c.getContext('2d');
+  ctx.drawImage(bitmap, 0, 0);
+  const img = ctx.getImageData(0, 0, w, h);
+  const d = img.data;
+
+  // Estimate background color from top/side border samples
+  const samples = [];
+  for (let x = 2; x < w - 2; x += Math.max(1, Math.floor(w / 20))) {
+    const i = (2 * w + x) * 4;
+    samples.push([d[i], d[i+1], d[i+2]]);
+  }
+  for (let y = 2; y < Math.floor(h * 0.5); y += Math.max(1, Math.floor(h / 20))) {
+    const il = (y * w + 2) * 4;
+    const ir = (y * w + (w - 3)) * 4;
+    samples.push([d[il], d[il+1], d[il+2]], [d[ir], d[ir+1], d[ir+2]]);
+  }
+  const avg = [0, 0, 0];
+  for (const s of samples) { avg[0] += s[0]; avg[1] += s[1]; avg[2] += s[2]; }
+  avg[0] /= samples.length; avg[1] /= samples.length; avg[2] /= samples.length;
+
+  let maxDev = 0;
+  for (const s of samples) {
+    const dist = Math.hypot(s[0] - avg[0], s[1] - avg[1], s[2] - avg[2]);
+    if (dist > maxDev) maxDev = dist;
+  }
+  const isUniform = maxDev < 35;
+
+  // BFS flood-fill from borders so interior pixels (e.g. white collar/teeth) are NEVER touched
+  const visited = new Uint8Array(w * h);
+  const bgMask = new Float32Array(w * h); // 0 = foreground, 1 = full bg, 0..1 = feathered edge
+  const queue = new Int32Array(w * h);
+  let head = 0, tail = 0;
+
+  const colorDist = (idx4) => Math.hypot(d[idx4] - avg[0], d[idx4+1] - avg[1], d[idx4+2] - avg[2]);
+
+  const tryPush = (x, y) => {
+    const p = y * w + x;
+    if (visited[p]) return;
+    const dist = colorDist(p * 4);
+    if (dist <= tolSoft) {
+      visited[p] = 1;
+      if (dist <= tolHard) {
+        bgMask[p] = 1.0;
+        queue[tail++] = p;
+      } else {
+        bgMask[p] = (tolSoft - dist) / (tolSoft - tolHard);
+      }
+    }
+  };
+
+  for (let x = 0; x < w; x++) { tryPush(x, 0); tryPush(x, h - 1); }
+  for (let y = 0; y < h; y++) { tryPush(0, y); tryPush(w - 1, y); }
+
+  while (head < tail) {
+    const p = queue[head++];
+    const x = p % w, y = (p - x) / w;
+    if (x > 0) tryPush(x - 1, y);
+    if (x + 1 < w) tryPush(x + 1, y);
+    if (y > 0) tryPush(x, y - 1);
+    if (y + 1 < h) tryPush(x, y + 1);
+  }
+
+  let replaced = 0;
+  for (let p = 0; p < w * h; p++) {
+    const m = bgMask[p];
+    if (m > 0) {
+      replaced++;
+      const i = p * 4;
+      d[i]   = Math.round(d[i]   * (1 - m) + targetRgb[0] * m);
+      d[i+1] = Math.round(d[i+1] * (1 - m) + targetRgb[1] * m);
+      d[i+2] = Math.round(d[i+2] * (1 - m) + targetRgb[2] * m);
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+
+  // Sanity check: center face pixel & collar pixel untouched
+  const faceP = Math.floor(h * 0.36) * w + Math.floor(w * 0.5);
+  const collarP = Math.floor(h * 0.68) * w + Math.floor(w * 0.5);
+  return {
+    isUniform,
+    borderMaxDev: +maxDev.toFixed(1),
+    detectedBgRgb: avg.map(v => Math.round(v)),
+    replacedRatio: +(replaced / (w * h)).toFixed(3),
+    faceUntouched: bgMask[faceP] === 0,
+    collarUntouched: bgMask[collarP] === 0,
+    ms: +(performance.now() - t0).toFixed(1)
+  };
+}
+
+// ---------- 4. Run Full Stage 2 Test Suite ----------
+async function fetchFixture(name) {
+  const res = await fetch('/fixtures/' + name);
+  const ab = await res.arrayBuffer();
+  return { u8: new Uint8Array(ab), blob: new Blob([ab]) };
+}
+
+async function runAll() {
+  const report = { ua: navigator.userAgent, e1: [], e2: [], e4: {}, e5: [] };
+
+  const loadBmp = async (name, maxSide = 4096) => {
+    const { u8, blob } = await fetchFixture(name);
+    const realFmt = sniffFormat(u8);
+    const bmp = await createImageBitmap(blob, { imageOrientation: 'from-image' });
+    return { u8, realFmt, bmp };
+  };
+
+  // E1: Spec Encoding Tests
+  const hdBlue = await loadBmp('portrait_hd_blue.jpg');
+  const noisy = await loadBmp('portrait_noisy.jpg');
+  const minimal = await loadBmp('portrait_minimal.jpg');
+  const alphaPng = await loadBmp('portrait_alpha.png');
+  const lowres = await loadBmp('portrait_lowres.jpg');
+
+  const e1Cases = [
+    ['CPA 178x220 2-20KB (HD)', hdBlue.bmp, { exact: [178, 220], minBytes: 2048, maxBytes: 20000, format: 'jpeg', dpi: 96 }],
+    ['CPA 178x220 2-20KB (Noisy)', noisy.bmp, { exact: [178, 220], minBytes: 2048, maxBytes: 20000, format: 'jpeg', dpi: 96 }],
+    ['Fakao 413x626 40-100KB (HD)', hdBlue.bmp, { exact: [413, 626], minBytes: 40960, maxBytes: 100000, format: 'jpeg', dpi: 300 }],
+    ['Fakao 413x626 40-100KB (Noisy)', noisy.bmp, { exact: [413, 626], minBytes: 40960, maxBytes: 100000, format: 'jpeg', dpi: 300 }],
+    ['NCRE >=144x192 20-200KB (HD fixed 240x320 - expect fail)', hdBlue.bmp, { exact: [240, 320], minBytes: 20480, maxBytes: 200000, format: 'jpeg', dpi: 300 }],
+    ['NCRE >=144x192 20-200KB (HD adaptive 480x640)', hdBlue.bmp, { exact: [480, 640], minBytes: 20480, maxBytes: 200000, format: 'jpeg', dpi: 300 }],
+    ['NTCE 150x200 <=200KB (HD)', hdBlue.bmp, { exact: [150, 200], maxBytes: 200000, format: 'jpeg', dpi: 300 }],
+    ['SocialSec 358x441 9-30KB 350DPI (HD)', hdBlue.bmp, { exact: [358, 441], minBytes: 9216, maxBytes: 30000, format: 'jpeg', dpi: 350 }],
+    ['DriverBJ 520x756 <=300KB Alpha PNG', alphaPng.bmp, { exact: [520, 756], maxBytes: 300000, format: 'png', dpi: 300 }],
+    ['Impossible: Noisy 413x626 <5KB', noisy.bmp, { exact: [413, 626], maxBytes: 5000, format: 'jpeg' }],
+    ['Impossible: Minimal 150x200 >30KB', minimal.bmp, { exact: [150, 200], minBytes: 30720, maxBytes: 100000, format: 'jpeg' }],
+    ['Guard: Lowres 200x260 -> 295x413 noUpscale', lowres.bmp, { exact: [295, 413], noUpscale: true, format: 'jpeg' }]
+  ];
+  for (const [label, bmp, spec] of e1Cases) {
+    report.e1.push({ label, ...(await encodeToSpec(bmp, spec)) });
+  }
+
+  // E2: EXIF, DPI, Oversized, Fake Ext, Corrupted
+  const rot = await loadBmp('portrait_exif_rot6_gps.jpg');
+  const rotRawMeta = inspectJpeg(rot.u8);
+  const rotEncoded = await encodeToSpec(rot.bmp, { exact: [295, 413], minBytes: 10240, maxBytes: 100000, format: 'jpeg', dpi: 300 });
+  report.e2.push({
+    case: 'EXIF Orientation=6 + GPS strip + 300DPI',
+    rawStoredDims: [rotRawMeta.width, rotRawMeta.height],
+    rawHasExif: rotRawMeta.hasExif,
+    decodedUprightDims: [rot.bmp.width, rot.bmp.height],
+    outMeta: rotEncoded.meta
+  });
+
+  const fake = await fetchFixture('fake_png_as_jpg.jpg');
+  report.e2.push({ case: 'Fake .jpg extension (real PNG)', sniffed: sniffFormat(fake.u8) });
+
+  const broken = await fetchFixture('corrupted_truncated.jpg');
+  let brokenErr = null;
+  try { await createImageBitmap(broken.blob); } catch (e) { brokenErr = e.name + ': ' + e.message; }
+  report.e2.push({ case: 'Corrupted truncated JPEG', caughtError: brokenErr });
+
+  const tBig = performance.now();
+  const big = await loadBmp('oversized_6000x4500.jpg');
+  const bigEnc = await encodeToSpec(big.bmp, { exact: [295, 413], maxBytes: 100000, format: 'jpeg', dpi: 300 });
+  report.e2.push({ case: 'Oversized 6000x4500 downscale', src: [big.bmp.width, big.bmp.height], ok: bigEnc.ok, bytes: bigEnc.meta.bytes, totalMs: +(performance.now() - tBig).toFixed(1) });
+
+  // E4: CSP & Zero-Upload Audit
+  let externalBlocked = false;
+  try {
+    await fetch('https://example.com/');
+  } catch (e) {
+    externalBlocked = true;
+  }
+  const externalHosts = performance.getEntriesByType('resource')
+    .map(r => new URL(r.name).host)
+    .filter(h => h !== location.host);
+  report.e4 = { externalFetchBlockedByCSP: externalBlocked, externalHostsCount: externalHosts.length };
+
+  // E5: Traditional Solid-Color Background Replacement (Blue -> White, White -> Blue, White -> Red, Noisy -> White)
+  const hdWhite = await loadBmp('portrait_hd_white.jpg');
+  report.e5.push({ case: 'HD Blue(1200x1600) -> White', ...replaceSolidBg(hdBlue.bmp, [255, 255, 255]) });
+  report.e5.push({ case: 'HD White(1200x1600) -> Blue', ...replaceSolidBg(hdWhite.bmp, [67, 142, 219]) });
+  report.e5.push({ case: 'HD White(1200x1600) -> Red', ...replaceSolidBg(hdWhite.bmp, [255, 0, 0]) });
+  report.e5.push({ case: 'Noisy/Non-uniform -> White (expect uniform=false)', ...replaceSolidBg(noisy.bmp, [255, 255, 255]) });
+
+  const json = JSON.stringify(report, null, 2);
+  document.getElementById('out').textContent = json;
+  await fetch('/__report', { method: 'POST', body: json });
+}
+
+runAll().catch(async e => {
+  const err = 'FATAL: ' + e.stack;
+  document.getElementById('out').textContent = err;
+  await fetch('/__report', { method: 'POST', body: err });
+});
+</script>
+</body>
+</html>
