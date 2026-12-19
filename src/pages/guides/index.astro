@@ -1,0 +1,79 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+
+const guides = (await getCollection('guides')).sort(
+  (a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime()
+);
+
+function formatDate(date: Date): string {
+  return date.toISOString().slice(0, 10);
+}
+---
+
+<BaseLayout
+  title="证件照处理指南与避坑教程 — 改个照 GaiGeZhao"
+  description="汇总考试报名照片压缩不模糊技巧、字节区间 1000/1024 进制换算、国考/会计/人事网官方照片处理工具避坑说明与实操指引。"
+>
+  <SiteHeader />
+
+  <main class="mx-auto max-w-4xl px-4 py-8 sm:py-10">
+    <section class="rounded-xl border border-gray-200 bg-surface p-5 sm:p-7">
+      <p class="text-xs font-medium text-primary">实操教程与流程说明</p>
+      <h1 class="mt-1 text-2xl font-semibold tracking-tight text-gray-900">
+        证件照处理指南
+      </h1>
+      <p class="mt-2 text-sm leading-6 text-gray-600">
+        整理考试与政务网报照片常见的尺寸压缩、字节下限与官方工具预处理踩坑点，均基于官方公开规则与本地图像处理实测编写。
+      </p>
+    </section>
+
+    <ul class="mt-6 space-y-4">
+      {guides.map((entry) => (
+        <li>
+          <a
+            href={`/guides/${entry.id}/`}
+            class="block rounded-xl border border-gray-200 bg-surface p-5 transition-colors hover:border-primary hover:shadow-xs sm:p-6"
+          >
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="inline-flex items-center rounded-md border border-blue-200 bg-blue-50 px-2.5 py-0.5 font-medium text-primary">
+                {entry.data.category}
+              </span>
+              <time
+                datetime={formatDate(entry.data.publishedAt)}
+                class="text-gray-500"
+              >
+                更新于 {formatDate(entry.data.publishedAt)}
+              </time>
+            </div>
+
+            <h2 class="mt-3 text-lg font-semibold text-gray-900">
+              {entry.data.title}
+            </h2>
+
+            <p class="mt-2 text-sm leading-6 text-gray-600">
+              {entry.data.description}
+            </p>
+
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-3">
+              <div class="flex flex-wrap gap-1.5">
+                {entry.data.tags.map((tag) => (
+                  <span class="rounded border border-gray-200 bg-paper px-2 py-0.5 text-[11px] text-gray-600">
+                    {tag}
+                  </span>
+                ))}
+              </div>
+              <span class="text-xs font-medium text-primary">
+                阅读全文 →
+              </span>
+            </div>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </main>
+
+  <SiteFooter />
+</BaseLayout>

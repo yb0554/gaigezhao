@@ -1,0 +1,52 @@
+---
+const githubUrl = 'https://github.com/gaigezhao/gaigezhao';
+const issuesUrl = 'https://github.com/gaigezhao/gaigezhao/issues';
+---
+
+<footer class="border-t border-gray-200 bg-surface">
+  <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+    <div class="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
+      <div class="max-w-xl space-y-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-sm font-semibold text-gray-900">改个照 GaiGeZhao</span>
+          <span class="rounded border border-gray-200 bg-paper px-2 py-0.5 font-mono text-[11px] text-gray-600">
+            v0.1.0 · MIT License
+          </span>
+        </div>
+        <p class="text-xs leading-5 text-gray-600">
+          零上传承诺：所有照片均在您的设备浏览器内存中完成解码、裁剪、换底、编码与字节复核；全站启用严格 CSP（<code class="rounded bg-gray-100 px-1 py-0.5 font-mono text-[11px] text-gray-800">connect-src 'none'</code>），不发送任何图片或证件信息。
+        </p>
+        <p class="text-xs font-medium text-gray-500">
+          纯静态构建 · 零后端 · 零统计脚本 · 零广告
+        </p>
+      </div>
+
+      <div class="flex flex-col gap-3 text-xs sm:items-end">
+        <div class="flex flex-wrap gap-x-4 gap-y-2 text-gray-600">
+          <a href="/exams/" class="hover:text-primary">考试规则</a>
+          <a href="/tool" class="hover:text-primary">通用工具</a>
+          <a href="/guides/" class="hover:text-primary">实用指南</a>
+          <a href="/privacy" class="hover:text-primary">零上传验证</a>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <a
+            href={issuesUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1 rounded-lg border border-gray-200 bg-paper px-3 py-1.5 font-medium text-gray-700 transition-colors hover:border-primary/40 hover:text-primary"
+          >
+            反馈规则更新 / 贡献新考试
+          </a>
+          <a
+            href={githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1 font-medium text-gray-600 hover:text-primary"
+          >
+            GitHub 源码
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>

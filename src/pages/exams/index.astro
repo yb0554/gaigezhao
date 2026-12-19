@@ -1,0 +1,402 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import {
+  getAllRules,
+  isRuleExpired,
+  type PhotoRule,
+  type RuleBackgroundColor,
+  type RuleFlow,
+  type RuleScene,
+} from '../../rules/index';
+
+const allRules = getAllRules();
+
+const sceneCounts = {
+  all: allRules.length,
+  exam: allRules.filter((r) => r.scene === 'exam').length,
+  civil: allRules.filter((r) => r.scene === 'civil').length,
+  general: allRules.filter((r) => r.scene === 'general').length,
+};
+
+const SCENE_TABS: Array<{ key: 'all' | RuleScene; label: string; count: number }> = [
+  { key: 'all', label: '全部', count: sceneCounts.all },
+  { key: 'exam', label: '考试报名', count: sceneCounts.exam },
+  { key: 'civil', label: '政务办事', count: sceneCounts.civil },
+  { key: 'general', label: '常用规格', count: sceneCounts.general },
+];
+
+const BG_LABEL_MAP: Record<RuleBackgroundColor, string> = {
+  white: '白底',
+  blue: '蓝底',
+  red: '红底',
+  transparent: '透明底',
+};
+
+function formatFlowBadge(flow: RuleFlow): { label: string; cls: string } {
+  switch (flow) {
+    case 'direct_upload':
+      return {
+        label: '直接上传',
+        cls: 'border-blue-200 bg-blue-50 text-primary',
+      };
+    case 'official_tool':
+      return {
+        label: '需官方工具预处理',
+        cls: 'border-slate-200 bg-slate-100 text-slate-700',
+      };
+    case 'official_app':
+    case 'onsite':
+    case 'receipt':
+      return {
+        label: '官方APP/现场',
+        cls: 'border-amber-200 bg-amber-50 text-warning',
+      };
+  }
+}
+
+function formatScopeText(rule: PhotoRule): string {
+  const parts: string[] = [];
+  if (rule.scope.year) {
+    parts.push(`${rule.scope.year}年`);
+  }
+  parts.push(rule.scope.region_label ?? rule.scope.region);
+  if (rule.scope.batch) {
+    parts.push(rule.scope.batch);
+  }
+  if (rule.scope.applies_to) {
+    parts.push(rule.scope.applies_to);
+  }
+  return parts.join(' · ');
+}
+
+function formatPixelSummary(rule: PhotoRule): string {
+  const px = rule.requirements.pixels;
+  if (!px) return '未公开固定像素';
+  if (px.exact) return `${px.exact[0]}×${px.exact[1]} px`;
+  if (px.min) return `≥ ${px.min[0]}×${px.min[1]} px`;
+  if (px.max) return `≤ ${px.max[0]}×${px.max[1]} px`;
+  return '见说明';
+}
+
+function formatBytesSummary(rule: PhotoRule): string {
+  return rule.requirements.bytes?.raw ?? '未限制/见详情';
+}
+
+function formatFormatSummary(rule: PhotoRule): string {
+  const fmt = rule.requirements.format?.any_of;
+  if (!fmt || fmt.length === 0) return '见官方公告';
+  return fmt.map((item) => item.toUpperCase()).join(' / ');
+}
+
+function formatBgSummary(rule: PhotoRule): string {
+  const bg = rule.requirements.background?.any_of;
+  if (!bg || bg.length === 0) return '未指定';
+  return bg.map((c) => BG_LABEL_MAP[c]).join(' / ');
+}
+
+function buildSearchText(rule: PhotoRule): string {
+  return [
+    rule.id,
+    rule.name,
+    rule.authority,
+    rule.scope.region_label,
+    rule.scope.region,
+    rule.scope.batch,
+    rule.scope.applies_to,
+    ...(rule.aliases ?? []),
+  ]
+    .filter((v): v is string => typeof v === 'string' && v.length > 0)
+    .join(' ')
+    .toLowerCase();
+}
+---
+
+<BaseLayout
+  title="考试与政务证件照规则库 — 改个照 GaiGeZhao"
+  description="收录国考、注会CPA、法考、税务师、教资、普通话、NCRE、会计职称、医师资格、北京驾照及常用一寸/二寸证件照官方像素、大小与流程要求，附官方来源与本地零上传处理工具。"
+>
+  <SiteHeader />
+
+  <main class="mx-auto max-w-5xl px-4 py-8 sm:py-10">
+    <section class="rounded-xl border border-gray-200 bg-surface p-5 sm:p-7">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p class="text-xs font-medium text-primary">官方规则索引 · 本地合规处理</p>
+          <h1 class="mt-1 text-2xl font-semibold tracking-tight text-gray-900">
+            考试与政务证件照规则库
+          </h1>
+          <p class="mt-2 max-w-2xl text-sm leading-6 text-gray-600">
+            每条规则均标注官方原文来源、核对日期与审核流程类型（直接上传 / 需官方工具 / 官方APP或现场）。点开任意卡片即可查看完整规格并在本地完成裁剪换底。
+          </p>
+        </div>
+        <a
+          href="/tool"
+          class="inline-flex shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-paper px-3.5 py-2 text-xs font-medium text-gray-700 transition-colors hover:border-primary hover:text-primary"
+        >
+          自定义像素/大小 → 通用工作台
+        </a>
+      </div>
+
+      <!-- Filter & Search Controls -->
+      <div class="mt-6 flex flex-col gap-3 border-t border-gray-100 pt-5 md:flex-row md:items-center md:justify-between">
+        <div
+          class="flex flex-wrap gap-2"
+          role="group"
+          aria-label="按场景筛选规则"
+        >
+          {SCENE_TABS.map((tab, idx) => (
+            <button
+              type="button"
+              data-scene-btn={tab.key}
+              aria-pressed={idx === 0 ? 'true' : 'false'}
+              class:list={[
+                'scene-filter-btn inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors',
+                idx === 0
+                  ? 'border-primary bg-primary text-white'
+                  : 'border-gray-200 bg-paper text-gray-700 hover:border-gray-300 hover:bg-gray-100',
+              ]}
+            >
+              <span>{tab.label}</span>
+              <span class="opacity-80">({tab.count})</span>
+            </button>
+          ))}
+        </div>
+
+        <div class="relative w-full md:w-72">
+          <label for="exam-search-input" class="sr-only">
+            搜索考试名称、别名、机构或地区
+          </label>
+          <input
+            id="exam-search-input"
+            type="search"
+            placeholder="搜考试名、简称（如 CPA/教资）、地区..."
+            autocomplete="off"
+            class="w-full rounded-lg border border-gray-300 bg-surface px-3.5 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-primary focus:ring-2 focus:ring-blue-100 focus:outline-none"
+          />
+        </div>
+      </div>
+
+      <p id="exam-result-count" class="mt-3 text-xs text-gray-500">
+        共显示 <span id="exam-result-number" class="font-medium text-gray-900">{allRules.length}</span> 条规则
+      </p>
+    </section>
+
+    <!-- Rule Cards Grid -->
+    <ul id="exam-cards-grid" class="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
+      {allRules.map((rule) => {
+        const expired = isRuleExpired(rule);
+        const flowBadge = formatFlowBadge(rule.flow);
+        const scopeText = formatScopeText(rule);
+        const pixelSummary = formatPixelSummary(rule);
+        const bytesSummary = formatBytesSummary(rule);
+        const formatSummary = formatFormatSummary(rule);
+        const bgSummary = formatBgSummary(rule);
+        const searchText = buildSearchText(rule);
+
+        return (
+          <li
+            class="exam-card-item"
+            data-scene={rule.scene}
+            data-search={searchText}
+          >
+            <a
+              href={`/exams/${rule.id}/`}
+              class="flex h-full flex-col justify-between rounded-xl border border-gray-200 bg-surface p-5 transition-colors hover:border-primary hover:shadow-xs"
+            >
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span
+                      class={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-medium ${flowBadge.cls}`}
+                    >
+                      {flowBadge.label}
+                    </span>
+                    {expired ? (
+                      <span class="inline-flex items-center rounded-md border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-warning">
+                        上年度/已过期
+                      </span>
+                    ) : (
+                      <span class="inline-flex items-center rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-success">
+                        已核实
+                      </span>
+                    )}
+                  </div>
+                  <span class="text-[11px] text-gray-500">{scopeText}</span>
+                </div>
+
+                <h2 class="mt-3 text-base font-semibold leading-snug text-gray-900">
+                  {rule.name}
+                </h2>
+
+                <p class="mt-1 text-xs text-gray-500">
+                  主管/发布机构：{rule.authority}
+                  {rule.aliases && rule.aliases.length > 0 && (
+                    <span class="text-gray-400"> · 别名：{rule.aliases.join(' / ')}</span>
+                  )}
+                </p>
+
+                <dl class="mt-4 grid grid-cols-2 gap-2 rounded-lg border border-gray-100 bg-paper p-3 text-xs">
+                  <div>
+                    <dt class="text-[11px] text-gray-400">像素尺寸</dt>
+                    <dd class="mt-0.5 font-medium text-gray-900">{pixelSummary}</dd>
+                  </div>
+                  <div>
+                    <dt class="text-[11px] text-gray-400">文件大小</dt>
+                    <dd class="mt-0.5 font-medium text-gray-900">{bytesSummary}</dd>
+                  </div>
+                  <div>
+                    <dt class="text-[11px] text-gray-400">格式要求</dt>
+                    <dd class="mt-0.5 font-medium text-gray-900">{formatSummary}</dd>
+                  </div>
+                  <div>
+                    <dt class="text-[11px] text-gray-400">建议底色</dt>
+                    <dd class="mt-0.5 font-medium text-gray-900">{bgSummary}</dd>
+                  </div>
+                </dl>
+              </div>
+
+              <div class="mt-4 flex items-center justify-between border-t border-gray-100 pt-3 text-xs">
+                <span class="text-gray-500">
+                  来源核对：{rule.sources[0]?.checked ?? '已记录'}
+                </span>
+                <span class="font-medium text-primary">
+                  查看规格并处理 →
+                </span>
+              </div>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+
+    <!-- Empty State -->
+    <div
+      id="exam-empty-state"
+      class="mt-6 hidden rounded-xl border border-dashed border-gray-300 bg-surface p-8 text-center"
+    >
+      <p class="text-sm font-medium text-gray-900">未找到匹配的考试或政务规则</p>
+      <p class="mt-1 text-xs text-gray-500">
+        可尝试缩短关键词（如“注会”“教资”“一寸”），或直接进入通用工作台自定义像素和 KB 范围。
+      </p>
+      <div class="mt-4 flex flex-wrap justify-center gap-3">
+        <button
+          id="exam-reset-btn"
+          type="button"
+          class="rounded-lg border border-gray-200 bg-paper px-3.5 py-2 text-xs font-medium text-gray-700 hover:bg-gray-100"
+        >
+          重置筛选条件
+        </button>
+        <a
+          href="/tool"
+          class="rounded-lg bg-primary px-3.5 py-2 text-xs font-medium text-white hover:bg-blue-800"
+        >
+          前往通用自由模式
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <SiteFooter />
+</BaseLayout>
+
+<script>
+  const searchInput = document.getElementById('exam-search-input') as HTMLInputElement | null;
+  const sceneButtons = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('[data-scene-btn]')
+  );
+  const cards = Array.from(
+    document.querySelectorAll<HTMLLIElement>('.exam-card-item')
+  );
+  const countNumberEl = document.getElementById('exam-result-number');
+  const emptyEl = document.getElementById('exam-empty-state');
+  const resetBtn = document.getElementById('exam-reset-btn');
+
+  let activeScene = 'all';
+
+  function updateButtonStyles() {
+    for (const btn of sceneButtons) {
+      const isSelected = btn.dataset.sceneBtn === activeScene;
+      btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+      if (isSelected) {
+        btn.className =
+          'scene-filter-btn inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors border-primary bg-primary text-white';
+      } else {
+        btn.className =
+          'scene-filter-btn inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors border-gray-200 bg-paper text-gray-700 hover:border-gray-300 hover:bg-gray-100';
+      }
+    }
+  }
+
+  function applyFilter() {
+    const rawQuery = searchInput?.value.trim().toLowerCase() ?? '';
+    const tokens = rawQuery.split(/\s+/).filter(Boolean);
+    let visibleCount = 0;
+
+    for (const card of cards) {
+      const cardScene = card.dataset.scene ?? '';
+      const searchText = card.dataset.search ?? '';
+      const matchesScene = activeScene === 'all' || cardScene === activeScene;
+      const matchesQuery =
+        tokens.length === 0 || tokens.every((token) => searchText.includes(token));
+
+      if (matchesScene && matchesQuery) {
+        card.classList.remove('hidden');
+        visibleCount += 1;
+      } else {
+        card.classList.add('hidden');
+      }
+    }
+
+    if (countNumberEl) {
+      countNumberEl.textContent = String(visibleCount);
+    }
+
+    if (emptyEl) {
+      if (visibleCount === 0) {
+        emptyEl.classList.remove('hidden');
+      } else {
+        emptyEl.classList.add('hidden');
+      }
+    }
+  }
+
+  // Initialize from URL query parameters if provided (e.g., ?q=CPA&scene=exam)
+  const params = new URLSearchParams(window.location.search);
+  const initialScene = params.get('scene');
+  const initialQuery = params.get('q');
+
+  if (
+    initialScene &&
+    sceneButtons.some((btn) => btn.dataset.sceneBtn === initialScene)
+  ) {
+    activeScene = initialScene;
+    updateButtonStyles();
+  }
+
+  if (initialQuery && searchInput) {
+    searchInput.value = initialQuery;
+  }
+
+  applyFilter();
+
+  for (const btn of sceneButtons) {
+    btn.addEventListener('click', () => {
+      activeScene = btn.dataset.sceneBtn ?? 'all';
+      updateButtonStyles();
+      applyFilter();
+    });
+  }
+
+  searchInput?.addEventListener('input', applyFilter);
+
+  resetBtn?.addEventListener('click', () => {
+    activeScene = 'all';
+    if (searchInput) {
+      searchInput.value = '';
+    }
+    updateButtonStyles();
+    applyFilter();
+  });
+</script>

@@ -1,0 +1,296 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+
+const cspPolicy =
+  "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none';";
+
+const threePromises = [
+  {
+    en: 'Zero-Install',
+    title: '零安装',
+    desc: '通过手机或电脑浏览器直接打开网页即可使用，无需下载桌面客户端、手机 App 或安装任何浏览器扩展。',
+  },
+  {
+    en: 'Zero-Upload',
+    title: '零上传',
+    desc: '您选择的原始图片、裁剪像素、换底中间结果、最终导出文件及文件名变量（如证件号），全程在本地浏览器内存中处理，绝不通过任何网络请求发送至远端。',
+  },
+  {
+    en: 'Offline-Capable',
+    title: '加载后离线可用',
+    desc: '页面静态资源加载完成后，您断开 Wi-Fi 或开启飞行模式，仍可完整执行导图、裁剪、红/白/蓝换底、编码压缩、二进制复核与导出。',
+  },
+];
+
+const localFlowSteps = [
+  {
+    step: '1',
+    title: '本地文件读取',
+    tech: 'File API',
+    detail: '从相册或硬盘选入文件，不触发任何表单提交',
+  },
+  {
+    step: '2',
+    title: '浏览器内存解码',
+    tech: 'ArrayBuffer / ImageBitmap',
+    detail: '按魔数校验真实格式与方向；换图后立即调用 bitmap.close() 释放内存',
+  },
+  {
+    step: '3',
+    title: '纯本地处理与复核',
+    tech: 'Canvas 2D + 纯 TS 引擎',
+    detail: '执行裁剪、红/白/蓝连通换底、JPEG 二分编码、DPI 写入并清除 EXIF/GPS',
+  },
+  {
+    step: '4',
+    title: '本地导出保存',
+    tech: 'Blob ObjectURL',
+    detail: '生成仅在当前标签页有效的内存链接保存至本地；刷新或关闭页面即销毁',
+  },
+];
+
+const cspDirectives = [
+  {
+    directive: "connect-src 'none'",
+    effect: '从浏览器内核层直接阻断所有 fetch、XMLHttpRequest、WebSocket、EventSource 与 sendBeacon 请求（连同域请求也不允许）。',
+  },
+  {
+    directive: "form-action 'none'",
+    effect: '禁止任何 HTML 表单向站内或站外地址提交数据。',
+  },
+  {
+    directive: "img-src 'self' blob: data:",
+    effect: '禁止构造外域图片地址来夹带或渗出页面数据，仅允许同源静态资源与本地内存图片。',
+  },
+  {
+    directive: "script-src 'self' / font-src 'self'",
+    effect: '拒绝加载任何第三方脚本（Google Analytics、百度统计、广告联盟）及外部 CDN 字体。',
+  },
+];
+
+const githubReleaseUrl = 'https://github.com/gaigezhao/gaigezhao/releases';
+const githubRepoUrl = 'https://github.com/gaigezhao/gaigezhao';
+---
+
+<BaseLayout
+  title="零上传原理与自检指南 — 改个照 GaiGeZhao"
+  description="了解改个照如何区分零安装、零上传与加载后离线可用，查看严格 CSP 策略（connect-src 'none'）、诚实信任假设，以及通过断网实测和 F12 Network 面板亲自审计。"
+>
+  <div class="flex min-h-screen flex-col">
+    <SiteHeader />
+
+    <main class="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6 sm:py-12">
+      <!-- Page Intro -->
+      <header class="border-b border-gray-200 pb-6">
+        <p class="font-mono text-xs font-medium text-primary">
+          VERIFIABLE ZERO-UPLOAD ARCHITECTURE
+        </p>
+        <h1 class="mt-2 text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">
+          零上传原理与用户自检教程
+        </h1>
+        <p class="mt-3 max-w-3xl text-sm leading-6 text-gray-600">
+          不靠口头承诺“绝对安全”，而是通过严格浏览器安全策略（CSP）、临时内存即时清理与可复现的开源构建，让您用一分钟即可亲自验证照片没有离开过自己的设备。
+        </p>
+      </header>
+
+      <!-- 1. Three Concepts Separately -->
+      <section class="mt-8">
+        <h2 class="text-lg font-semibold text-gray-900">
+          一、三个常被混用的概念
+        </h2>
+        <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
+          {threePromises.map((item) => (
+            <div class="rounded-xl border border-gray-200 bg-surface p-5">
+              <div class="font-mono text-[11px] font-medium text-primary">
+                {item.en}
+              </div>
+              <h3 class="mt-1 text-base font-semibold text-gray-900">
+                {item.title}
+              </h3>
+              <p class="mt-2 text-xs leading-5 text-gray-600 sm:text-sm sm:leading-6">
+                {item.desc}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <!-- 2. Local Data Flow Diagram (HTML/CSS Flow Cards) -->
+      <section class="mt-10">
+        <h2 class="text-lg font-semibold text-gray-900">
+          二、本地数据流向与边界
+        </h2>
+        <p class="mt-1.5 text-xs text-gray-600 sm:text-sm">
+          远端静态托管仅在您打开网页时下发只读的 HTML / JS / CSS 与考试规则 JSON，不接收任何用户图片或证件字段。
+        </p>
+
+        <div class="mt-4 space-y-4">
+          <!-- Remote Zone -->
+          <div class="rounded-xl border border-dashed border-gray-300 bg-paper p-4">
+            <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <span class="rounded bg-gray-200 px-2 py-0.5 font-mono text-[11px] font-medium text-gray-700">
+                  远端网络 · 只读静态分发
+                </span>
+                <p class="mt-1.5 text-xs font-medium text-gray-800 sm:text-sm">
+                  静态页面托管（HTML / JS / CSS / 规则 JSON）
+                </p>
+              </div>
+              <div class="text-xs font-medium text-gray-600 sm:text-right">
+                ↓ 仅在初次打开页面时单向下发，不接收回传数据
+              </div>
+            </div>
+          </div>
+
+          <!-- Local Device Zone -->
+          <div class="rounded-xl border border-blue-200 bg-surface p-4 sm:p-5">
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <span class="rounded border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-primary">
+                您的本地设备（浏览器内存信任边界内）
+              </span>
+              <span class="text-xs text-gray-500">
+                不写入 localStorage / sessionStorage / IndexedDB / Cookie
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {localFlowSteps.map((node, index) => (
+                <div class="relative flex flex-col justify-between rounded-lg border border-gray-200 bg-paper p-3.5">
+                  <div>
+                    <div class="flex items-center justify-between">
+                      <span class="inline-flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[11px] font-semibold text-white">
+                        {node.step}
+                      </span>
+                      <span class="font-mono text-[11px] text-gray-500">
+                        {index < localFlowSteps.length - 1 ? '→ 下一步' : '完成保存'}
+                      </span>
+                    </div>
+                    <h3 class="mt-2.5 text-sm font-semibold text-gray-900">
+                      {node.title}
+                    </h3>
+                    <div class="mt-0.5 font-mono text-[11px] text-primary">
+                      {node.tech}
+                    </div>
+                    <p class="mt-2 text-xs leading-5 text-gray-600">
+                      {node.detail}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Exact CSP Header Summary -->
+      <section class="mt-10">
+        <h2 class="text-lg font-semibold text-gray-900">
+          三、严格内容安全策略（CSP）硬约束
+        </h2>
+        <p class="mt-1.5 text-xs text-gray-600 sm:text-sm">
+          生产环境通过 HTTP 响应头（<code class="rounded bg-gray-100 px-1 py-0.5 font-mono text-xs">_headers</code>）与页面 <code class="rounded bg-gray-100 px-1 py-0.5 font-mono text-xs">&lt;meta&gt;</code> 同时下发以下策略：
+        </p>
+
+        <div class="mt-3 overflow-x-auto rounded-xl border border-gray-200 bg-gray-900 p-4 text-gray-100">
+          <pre class="font-mono text-xs leading-6 whitespace-pre-wrap break-all">Content-Security-Policy: {cspPolicy}</pre>
+        </div>
+
+        <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {cspDirectives.map((item) => (
+            <div class="rounded-xl border border-gray-200 bg-surface p-4">
+              <code class="rounded bg-blue-50 px-2 py-0.5 font-mono text-xs font-semibold text-primary">
+                {item.directive}
+              </code>
+              <p class="mt-2 text-xs leading-5 text-gray-600">
+                {item.effect}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <!-- 4. Step-by-Step Self-Verification Guide -->
+      <section class="mt-10">
+        <h2 class="text-lg font-semibold text-gray-900">
+          四、两步亲自审计：自己动手验证零上传
+        </h2>
+        <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div class="rounded-xl border border-gray-200 bg-surface p-5">
+            <div class="inline-flex items-center rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-success">
+              方法一 · 最简单（手机/电脑通用）
+            </div>
+            <h3 class="mt-3 text-base font-semibold text-gray-900">
+              断网 / 飞行模式实测法
+            </h3>
+            <ol class="mt-3 list-inside list-decimal space-y-2 text-xs leading-5 text-gray-700 sm:text-sm sm:leading-6">
+              <li>打开「改个照」并进入对应考试页面或通用工具页，等待页面加载完毕。</li>
+              <li><strong>开启手机飞行模式，或直接断开电脑 Wi-Fi / 网线。</strong></li>
+              <li>导入待处理照片，完成框选裁剪、红/白/蓝换底、检查报告复核与导出保存。</li>
+              <li>全程无报错并正常生成成品文件，即可证明没有任何环节依赖远端服务器。</li>
+            </ol>
+          </div>
+
+          <div class="rounded-xl border border-gray-200 bg-surface p-5">
+            <div class="inline-flex items-center rounded-md border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-primary">
+              方法二 · 专业审计（桌面浏览器）
+            </div>
+            <h3 class="mt-3 text-base font-semibold text-gray-900">
+              F12 Network 面板审计法
+            </h3>
+            <ol class="mt-3 list-inside list-decimal space-y-2 text-xs leading-5 text-gray-700 sm:text-sm sm:leading-6">
+              <li>在桌面端 Chrome / Edge / Safari 中打开工具页面，按 <kbd class="rounded border border-gray-300 bg-paper px-1.5 py-0.5 font-mono text-[11px]">F12</kbd> 打开开发者工具。</li>
+              <li>切换到 <code class="rounded bg-gray-100 px-1 py-0.5 font-mono text-xs">Network（网络）</code> 面板，点击清空图标清除初始加载记录。</li>
+              <li>正常执行照片导入、背景替换、尺寸压缩及导出下载全部操作。</li>
+              <li>观察请求列表：<strong>请求数量应保持为 0</strong>（最多仅出现浏览器本地内存的 <code class="rounded bg-gray-100 px-1 py-0.5 font-mono text-xs">blob:</code> 预览地址，无任何 <code class="rounded bg-gray-100 px-1 py-0.5 font-mono text-xs">http/https</code> 外发请求）。</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Honest Trust Assumptions -->
+      <section class="mt-10">
+        <h2 class="text-lg font-semibold text-gray-900">
+          五、诚实的信任边界说明
+        </h2>
+        <div class="mt-4 rounded-xl border border-amber-200 bg-amber-50/50 p-5">
+          <p class="text-xs leading-5 text-gray-800 sm:text-sm sm:leading-6">
+            仅使用 Canvas 或纯前端代码本身并不等同于“绝对安全”。「改个照」的零上传保证建立在以下三项可核验前提之上：
+          </p>
+          <ul class="mt-3 list-inside list-disc space-y-2.5 text-xs leading-5 text-gray-700 sm:text-sm sm:leading-6">
+            <li>
+              <strong>浏览器与操作系统可信：</strong>假设您使用的操作系统、浏览器及已安装的第三方浏览器扩展未主动窃取页面内存或本地文件输入。
+            </li>
+            <li>
+              <strong>托管产物与开源代码一致：</strong>每次发版通过 GitHub Actions 公开构建并在{' '}
+              <a
+                href={githubReleaseUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="font-medium text-primary underline underline-offset-2"
+              >
+                GitHub Releases
+              </a>{' '}
+              附带 <code class="rounded bg-white/80 px-1 py-0.5 font-mono text-xs">SHA256SUMS.txt</code> 校验清单与构建 Commit SHA；您也可以拉取{' '}
+              <a
+                href={githubRepoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="font-medium text-primary underline underline-offset-2"
+              >
+                开源仓库
+              </a>{' '}
+              在本地执行 <code class="rounded bg-white/80 px-1 py-0.5 font-mono text-xs">npm run build</code> 对比哈希或自行托管。
+            </li>
+            <li>
+              <strong>微信 / 第三方内置浏览器特别提示：</strong>若在微信内置浏览器中长按保存图片，微信客户端本身的文件传输与二次压缩行为超出网页可控范围。对隐私高度敏感或需要精确控制字节/DPI 的报名场景，请点击右上角选择<strong>“在系统浏览器中打开”</strong>后再下载原图。
+            </li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <SiteFooter />
+  </div>
+</BaseLayout>

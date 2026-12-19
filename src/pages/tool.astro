@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import PhotoStudio from '../components/PhotoStudio';
+---
+
+<BaseLayout
+  title="通用证件照规格工具 — 改个照 GaiGeZhao"
+  description="自定义目标像素尺寸、KB 文件大小区间、DPI、格式与红/白/蓝纯色换底，支持 URL 参数直达分享与本地二进制复核，全程浏览器本地零上传。"
+>
+  <div class="flex min-h-screen flex-col">
+    <SiteHeader />
+
+    <main class="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
+      <div class="mb-6 flex flex-col gap-3 border-b border-gray-200 pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div class="max-w-2xl space-y-1.5">
+          <p class="font-mono text-xs font-medium text-primary">
+            GENERAL SPEC WORKBENCH
+          </p>
+          <h1 class="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">
+            通用证件照规格工具
+          </h1>
+          <p class="text-sm leading-6 text-gray-600">
+            自由配置精确像素或最低像素、KB 体积区间、格式与 DPI，并支持通过 URL 参数（如
+            <code class="rounded bg-gray-100 px-1.5 py-0.5 font-mono text-xs text-gray-800">?w=295&amp;h=413&amp;maxKB=20&amp;fmt=jpeg&amp;dpi=300</code>
+            ）把配置好的规格一键分享给同学或同事。
+          </p>
+        </div>
+
+        <div class="flex shrink-0 flex-wrap items-center gap-3 text-xs">
+          <a
+            href="/exams/"
+            class="rounded-lg border border-gray-200 bg-surface px-3 py-1.5 font-medium text-gray-700 hover:border-primary/40 hover:text-primary"
+          >
+            按考试规则处理 →
+          </a>
+          <a
+            href="/privacy"
+            class="rounded-lg border border-gray-200 bg-surface px-3 py-1.5 font-medium text-gray-700 hover:border-primary/40 hover:text-primary"
+          >
+            零上传自检
+          </a>
+        </div>
+      </div>
+
+      <PhotoStudio client:load />
+    </main>
+
+    <SiteFooter />
+  </div>
+</BaseLayout>

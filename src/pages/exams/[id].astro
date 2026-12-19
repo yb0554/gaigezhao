@@ -1,0 +1,611 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import PhotoStudio from '../../components/PhotoStudio';
+import {
+  getAllRules,
+  isRuleExpired,
+  type PhotoRule,
+  type RuleBackgroundColor,
+  type RuleCredibility,
+  type RuleFlow,
+} from '../../rules/index';
+
+export function getStaticPaths() {
+  return getAllRules().map((rule) => ({
+    params: { id: rule.id },
+    props: { rule },
+  }));
+}
+
+interface Props {
+  rule: PhotoRule;
+}
+
+const { rule } = Astro.props;
+const expired = isRuleExpired(rule);
+
+const BG_LABEL_MAP: Record<RuleBackgroundColor, string> = {
+  white: '白底',
+  blue: '蓝底',
+  red: '红底',
+  transparent: '透明背景',
+};
+
+const CREDIBILITY_MAP: Record<RuleCredibility, { label: string; cls: string }> = {
+  official: {
+    label: '官方权威发布',
+    cls: 'border-emerald-200 bg-emerald-50 text-success',
+  },
+  official_regional: {
+    label: '地方官方发布',
+    cls: 'border-blue-200 bg-blue-50 text-primary',
+  },
+  secondary: {
+    label: '标准换算参考',
+    cls: 'border-gray-200 bg-gray-100 text-gray-700',
+  },
+};
+
+const LEVEL_META: Record<'H' | 'V' | 'A' | 'P', { label: string; cls: string }> = {
+  H: {
+    label: 'H · 硬性规格',
+    cls: 'border-blue-200 bg-blue-50 text-primary',
+  },
+  V: {
+    label: 'V · 视觉建议',
+    cls: 'border-slate-200 bg-slate-100 text-slate-700',
+  },
+  A: {
+    label: 'A · 需本人确认',
+    cls: 'border-amber-200 bg-amber-50 text-warning',
+  },
+  P: {
+    label: 'P · 官方流程',
+    cls: 'border-emerald-200 bg-emerald-50 text-success',
+  },
+};
+
+function formatFlowMeta(flow: RuleFlow): { label: string; summary: string; cls: string } {
+  switch (flow) {
+    case 'direct_upload':
+      return {
+        label: '直接上传',
+        summary: '可在下方本地工作台裁剪、调整尺寸与体积后，直接导出上传至官方报名系统。',
+        cls: 'border-blue-200 bg-blue-50 text-primary',
+      };
+    case 'official_tool':
+      return {
+        label: '需官方工具预处理',
+        summary:
+          '报名系统仅接收经官方桌面程序审核/导出的照片。下方工作台用于提前准备好“合规源照片”，再送入官方工具。',
+        cls: 'border-slate-200 bg-slate-100 text-slate-700',
+      };
+    case 'official_app':
+    case 'onsite':
+    case 'receipt':
+      return {
+        label: '官方APP/现场',
+        summary:
+          '该场景需通过官方指定移动端应用、现场采集或专用回执通道完成，下方参数与本地预览仅供前置核对参考。',
+        cls: 'border-amber-200 bg-amber-50 text-warning',
+      };
+  }
+}
+
+const scopeParts = [
+  rule.scope.year ? `${rule.scope.year}年` : null,
+  rule.scope.region_label ?? rule.scope.region,
+  rule.scope.batch ?? null,
+  rule.scope.applies_to ?? null,
+].filter((item): item is string => Boolean(item));
+const scopeText = scopeParts.join(' · ');
+
+const req = rule.requirements;
+
+const pixelSummary = req.pixels?.exact
+  ? `${req.pixels.exact[0]}×${req.pixels.exact[1]} px`
+  : req.pixels?.min
+    ? `≥ ${req.pixels.min[0]}×${req.pixels.min[1]} px`
+    : req.pixels?.max
+      ? `≤ ${req.pixels.max[0]}×${req.pixels.max[1]} px`
+      : '未公开固定像素';
+
+const bytesSummary = req.bytes?.raw ?? '未作明确限制';
+const formatSummary =
+  req.format?.any_of && req.format.any_of.length > 0
+    ? req.format.any_of.map((f) => f.toUpperCase()).join(' / ')
+    : '见官方公告';
+
+const seoTitle = `${rule.name}${rule.scope.year ? ` (${rule.scope.year})` : ''}证件照规格与本地处理 — 改个照`;
+const seoDescription = `${rule.name}（${scopeText}）官方证件照要求：像素 ${pixelSummary}，大小 ${bytesSummary}，格式 ${formatSummary}。附官方原文核对来源，纯浏览器零上传裁剪换底。`;
+
+interface SpecRow {
+  label: string;
+  level: 'H' | 'V' | 'A' | 'P';
+  value: string;
+  detail?: string;
+}
+
+const specRows: SpecRow[] = [];
+
+if (req.pixels) {
+  const details: string[] = [];
+  if (req.pixels.aspect) details.push(`宽高比 ${req.pixels.aspect}`);
+  if (req.pixels.no_upscale) details.push('禁止低像素放大');
+  if (req.pixels.note) details.push(req.pixels.note);
+
+  let pixelValue = '见补充说明';
+  if (req.pixels.exact) {
+    pixelValue = `精确 ${req.pixels.exact[0]} × ${req.pixels.exact[1]} px`;
+  } else if (req.pixels.min && req.pixels.max) {
+    pixelValue = `${req.pixels.min[0]}×${req.pixels.min[1]} ~ ${req.pixels.max[0]}×${req.pixels.max[1]} px`;
+  } else if (req.pixels.min) {
+    pixelValue = `不小于 ${req.pixels.min[0]} × ${req.pixels.min[1]} px`;
+  } else if (req.pixels.max) {
+    pixelValue = `不超过 ${req.pixels.max[0]} × ${req.pixels.max[1]} px`;
+  }
+
+  specRows.push({
+    label: '像素尺寸',
+    level: req.pixels.level,
+    value: pixelValue,
+    detail: details.length > 0 ? details.join(' · ') : undefined,
+  });
+}
+
+if (req.bytes) {
+  const rangeParts: string[] = [];
+  if (req.bytes.min !== undefined) rangeParts.push(`下限 ${req.bytes.min} B`);
+  if (req.bytes.max !== undefined) rangeParts.push(`上限 ${req.bytes.max} B`);
+  if (req.bytes.note) rangeParts.push(req.bytes.note);
+
+  specRows.push({
+    label: '文件大小',
+    level: req.bytes.level,
+    value: req.bytes.raw,
+    detail: rangeParts.length > 0 ? rangeParts.join(' · ') : undefined,
+  });
+}
+
+if (req.format) {
+  specRows.push({
+    label: '文件格式',
+    level: req.format.level,
+    value: req.format.any_of.map((f) => f.toUpperCase()).join(' / '),
+    detail: req.format.extension ? `扩展名要求：${req.format.extension}` : undefined,
+  });
+}
+
+if (req.dpi) {
+  specRows.push({
+    label: '分辨率 (DPI)',
+    level: req.dpi.level,
+    value:
+      req.dpi.exact !== undefined
+        ? `精确 ${req.dpi.exact} DPI`
+        : req.dpi.min !== undefined
+          ? `不低于 ${req.dpi.min} DPI`
+          : '未限制',
+  });
+}
+
+if (req.alpha) {
+  specRows.push({
+    label: '透明通道',
+    level: req.alpha.level,
+    value: req.alpha.required ? '必须包含 Alpha 透明通道' : '不允许透明通道',
+    detail: req.alpha.note,
+  });
+}
+
+if (req.filename) {
+  specRows.push({
+    label: '文件命名',
+    level: req.filename.level,
+    value: req.filename.pattern,
+    detail: req.filename.note,
+  });
+}
+
+if (req.background) {
+  const colorText = req.background.any_of.map((c) => BG_LABEL_MAP[c]).join(' / ');
+  const bgDetails: string[] = [];
+  if (req.background.preferred) {
+    bgDetails.push(`推荐：${BG_LABEL_MAP[req.background.preferred]}`);
+  }
+  if (req.background.allow_replace === false) {
+    bgDetails.push('不支持纯色一键替换');
+  }
+  if (req.background.note) {
+    bgDetails.push(req.background.note);
+  }
+  specRows.push({
+    label: '背景底色',
+    level: req.background.level,
+    value: colorText,
+    detail: bgDetails.length > 0 ? bgDetails.join(' · ') : undefined,
+  });
+}
+
+if (req.composition && req.composition.notes.length > 0) {
+  specRows.push({
+    label: '构图与仪表',
+    level: req.composition.level,
+    value: req.composition.notes.join('；'),
+  });
+}
+
+if (req.recency) {
+  specRows.push({
+    label: '拍摄时效',
+    level: req.recency.level,
+    value: `近 ${req.recency.months} 个月内正面免冠近照`,
+  });
+}
+
+if (req.no_retouch) {
+  specRows.push({
+    label: '真实性要求',
+    level: req.no_retouch.level,
+    value: req.no_retouch.note ?? '严禁美颜、磨皮或修图改变面部特征',
+  });
+}
+
+if (req.official_tool) {
+  const toolDetails: string[] = [];
+  if (req.official_tool.platform === 'windows') {
+    toolDetails.push('仅限 Windows 系统运行');
+  } else if (req.official_tool.platform) {
+    toolDetails.push(`运行平台：${req.official_tool.platform}`);
+  }
+  if (req.official_tool.output) {
+    toolDetails.push(`输出产物：${req.official_tool.output}`);
+  }
+  if (req.official_tool.note) {
+    toolDetails.push(req.official_tool.note);
+  }
+  specRows.push({
+    label: '官方处理工具',
+    level: req.official_tool.level,
+    value: req.official_tool.name,
+    detail: toolDetails.length > 0 ? toolDetails.join(' · ') : undefined,
+  });
+}
+
+if (req.process_notes && req.process_notes.length > 0) {
+  specRows.push({
+    label: '流程注意事项',
+    level: 'P',
+    value: req.process_notes.map((n) => n.text).join('；'),
+  });
+}
+
+const flowMeta = formatFlowMeta(rule.flow);
+
+const jsonLd =
+  rule.faq && rule.faq.length > 0
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        name: seoTitle,
+        description: seoDescription,
+        mainEntity: rule.faq.map((item) => ({
+          '@type': 'Question',
+          name: item.q,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: item.a,
+          },
+        })),
+      }
+    : {
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        name: seoTitle,
+        description: seoDescription,
+      };
+---
+
+<BaseLayout title={seoTitle} description={seoDescription}>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  <SiteHeader />
+
+  <main class="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:py-10">
+    <!-- Breadcrumb -->
+    <nav aria-label="面包屑导航" class="flex flex-wrap items-center gap-1.5 text-xs text-gray-500">
+      <a href="/" class="hover:text-primary">首页</a>
+      <span>/</span>
+      <a href="/exams/" class="hover:text-primary">考试与政务规则</a>
+      <span>/</span>
+      <span class="font-medium text-gray-900">{rule.name}</span>
+    </nav>
+
+    <!-- Prominent Expired Notice -->
+    {expired && (
+      <div
+        role="alert"
+        class="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3.5 text-sm text-warning"
+      >
+        <p class="font-semibold">
+          注意：当前收录的是上年度/历史官方规则，仅供参考，报名前请务必核对最新官方公告。
+        </p>
+        {rule.valid_until && (
+          <p class="mt-1 text-xs text-amber-800">
+            本条规则标注截止参考日期：{rule.valid_until}。如当年已发布新简章，请以最新官方通知为准。
+          </p>
+        )}
+      </div>
+    )}
+
+    <!-- Hero Summary Card -->
+    <section class="rounded-xl border border-gray-200 bg-surface p-5 sm:p-7">
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span
+              class={`inline-flex items-center rounded-md border px-2.5 py-0.5 text-xs font-medium ${flowMeta.cls}`}
+            >
+              {flowMeta.label}
+            </span>
+            {expired ? (
+              <span class="inline-flex items-center rounded-md border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-warning">
+                上年度/已过期
+              </span>
+            ) : (
+              <span class="inline-flex items-center rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-success">
+                已核实规则
+              </span>
+            )}
+            <span class="text-xs text-gray-500">{scopeText}</span>
+          </div>
+
+          <h1 class="mt-3 text-2xl font-semibold tracking-tight text-gray-900">
+            {rule.name}
+          </h1>
+
+          <p class="mt-1.5 text-sm text-gray-600">
+            主管/发布机构：{rule.authority}
+            {rule.aliases && rule.aliases.length > 0 && (
+              <span class="text-gray-400"> · 常见简称：{rule.aliases.join('、')}</span>
+            )}
+          </p>
+        </div>
+
+        <a
+          href="#studio"
+          class="inline-flex shrink-0 items-center justify-center rounded-lg bg-primary px-4 py-2.5 text-xs font-medium text-white transition-colors hover:bg-blue-800"
+        >
+          直接进入本地处理工作台 ↓
+        </a>
+      </div>
+
+      <!-- Key Stats Strip -->
+      <dl class="mt-5 grid grid-cols-2 gap-3 rounded-xl border border-gray-200 bg-paper p-4 sm:grid-cols-4">
+        <div>
+          <dt class="text-[11px] text-gray-500">像素要求</dt>
+          <dd class="mt-1 text-sm font-semibold text-gray-900">{pixelSummary}</dd>
+        </div>
+        <div>
+          <dt class="text-[11px] text-gray-500">文件大小</dt>
+          <dd class="mt-1 text-sm font-semibold text-gray-900">{bytesSummary}</dd>
+        </div>
+        <div>
+          <dt class="text-[11px] text-gray-500">格式要求</dt>
+          <dd class="mt-1 text-sm font-semibold text-gray-900">{formatSummary}</dd>
+        </div>
+        <div>
+          <dt class="text-[11px] text-gray-500">处理方式</dt>
+          <dd class="mt-1 text-sm font-semibold text-gray-900">{flowMeta.label}</dd>
+        </div>
+      </dl>
+
+      {rule.notes && (
+        <p class="mt-4 rounded-lg border border-gray-200 bg-paper px-3.5 py-2.5 text-xs leading-5 text-gray-700">
+          补充说明：{rule.notes}
+        </p>
+      )}
+    </section>
+
+    <!-- Official Flow & Tool Guidance -->
+    <section class="rounded-xl border border-gray-200 bg-surface p-5 sm:p-6">
+      <h2 class="text-base font-semibold text-gray-900">审核流程与官方工具指引</h2>
+      <p class="mt-2 text-sm leading-6 text-gray-700">{flowMeta.summary}</p>
+
+      {rule.flow === 'official_tool' && (
+        <div class="mt-4 space-y-3 rounded-xl border border-slate-200 bg-paper p-4 text-xs leading-5 text-gray-700">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="font-semibold text-gray-900">
+              {req.official_tool
+                ? `官方工具：${req.official_tool.name}`
+                : '需经官方照片审核处理工具二次处理'}
+            </p>
+            {(req.official_tool?.platform === 'windows' || !req.official_tool?.platform) && (
+              <span class="rounded-md border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-warning">
+                官方桌面工具通常仅支持 Windows (.exe)
+              </span>
+            )}
+          </div>
+
+          <ul class="list-disc space-y-1 pl-4 text-gray-600">
+            {req.official_tool?.output && (
+              <li>官方工具输出格式/产物：{req.official_tool.output}</li>
+            )}
+            {req.official_tool?.note && <li>官方说明：{req.official_tool.note}</li>}
+            <li>
+              <strong>Mac / 手机用户操作建议：</strong>先使用下方本地工作台把源照片裁好比例、换为要求的纯色底、清理 EXIF 旋转并导出真实 JPEG；随后借用 Windows 电脑运行一次官方工具审核导出，切勿修改官方工具输出的文件名。
+            </li>
+          </ul>
+
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            {req.official_tool?.url && (
+              <a
+                href={req.official_tool.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center rounded-lg border border-primary bg-surface px-3 py-1.5 font-medium text-primary hover:bg-blue-50"
+              >
+                前往官方工具下载/说明页 ↗
+              </a>
+            )}
+            <a
+              href="/guides/official-photo-tools-guide/"
+              class="inline-flex items-center rounded-lg border border-gray-200 bg-surface px-3 py-1.5 font-medium text-gray-700 hover:border-primary hover:text-primary"
+            >
+              阅读《官方照片处理工具避坑指南》→
+            </a>
+          </div>
+        </div>
+      )}
+    </section>
+
+    <!-- H/V/A/P Specification Table -->
+    <section class="rounded-xl border border-gray-200 bg-surface p-5 sm:p-6">
+      <div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+        <h2 class="text-base font-semibold text-gray-900">
+          逐项规格清单（H / V / A / P 分级）
+        </h2>
+        <span class="text-xs text-gray-500">
+          H 硬性指标 · V 视觉建议 · A 真实性自查 · P 官方流程
+        </span>
+      </div>
+
+      <div class="mt-4 overflow-x-auto">
+        <table class="w-full border-collapse text-left text-sm">
+          <thead>
+            <tr class="border-b border-gray-200 bg-paper text-xs text-gray-500">
+              <th class="px-3 py-2.5 font-medium">检查项目</th>
+              <th class="px-3 py-2.5 font-medium">分级</th>
+              <th class="px-3 py-2.5 font-medium">官方要求与说明</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100">
+            {specRows.map((row) => {
+              const badge = LEVEL_META[row.level];
+              return (
+                <tr>
+                  <td class="whitespace-nowrap px-3 py-3 align-top font-medium text-gray-900">
+                    {row.label}
+                  </td>
+                  <td class="whitespace-nowrap px-3 py-3 align-top">
+                    <span
+                      class={`inline-flex items-center rounded border px-2 py-0.5 text-[11px] font-medium ${badge.cls}`}
+                    >
+                      {badge.label}
+                    </span>
+                  </td>
+                  <td class="px-3 py-3 align-top text-gray-800">
+                    <div class="font-medium">{row.value}</div>
+                    {row.detail && (
+                      <div class="mt-1 text-xs text-gray-500">{row.detail}</div>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Unverified Items Notice (if any) -->
+    {rule.unverified && rule.unverified.length > 0 && (
+      <section class="rounded-xl border border-amber-200 bg-amber-50/70 p-5">
+        <h2 class="text-sm font-semibold text-warning">暂未核实 / 需关注项</h2>
+        <p class="mt-1 text-xs text-amber-900/90">
+          以下细节在当前已查到的公开官方原文中尚未明确说明，请报名时以当期报名系统页面实际提示为准：
+        </p>
+        <ul class="mt-2.5 list-disc space-y-1 pl-5 text-xs text-amber-900">
+          {rule.unverified.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    <!-- Interactive Workbench -->
+    <section id="studio" class="scroll-mt-6 space-y-3">
+      <div class="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h2 class="text-lg font-semibold text-gray-900">
+            本地证件照处理工作台
+          </h2>
+          <p class="text-xs text-gray-500">
+            已自动载入「{rule.name}」规则参数 · 全程浏览器本地运算，零上传、断网可用
+          </p>
+        </div>
+        <a href="/privacy" class="text-xs font-medium text-primary hover:underline">
+          如何验证确实零上传？
+        </a>
+      </div>
+
+      <PhotoStudio rule={rule} client:load />
+    </section>
+
+    <!-- Official Sources -->
+    <section class="rounded-xl border border-gray-200 bg-surface p-5 sm:p-6">
+      <h2 class="text-base font-semibold text-gray-900">官方原文与参考来源</h2>
+      <p class="mt-1 text-xs text-gray-500">
+        本站不编造任何规格参数，所有硬性限制均记录以下公开来源及核对日期。
+      </p>
+
+      <ul class="mt-4 space-y-3">
+        {rule.sources.map((src) => {
+          const cred = CREDIBILITY_MAP[src.credibility];
+          return (
+            <li class="rounded-lg border border-gray-200 bg-paper p-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span
+                  class={`inline-flex items-center rounded border px-2 py-0.5 text-[11px] font-medium ${cred.cls}`}
+                >
+                  {cred.label}
+                </span>
+                <span class="text-[11px] text-gray-500">
+                  核对日期：{src.checked}
+                </span>
+              </div>
+
+              <a
+                href={src.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="mt-2 block text-sm font-medium text-primary hover:underline"
+              >
+                {src.title} ↗
+              </a>
+
+              <div class="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-500">
+                <span>发布方：{src.publisher ?? rule.authority}</span>
+                <span>发布日期：{src.published ?? '原文未标明'}</span>
+              </div>
+
+              {src.quote && (
+                <blockquote class="mt-2 border-l-2 border-gray-300 pl-3 text-xs italic text-gray-600">
+                  {src.quote}
+                </blockquote>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+
+    <!-- Optional FAQ Section -->
+    {rule.faq && rule.faq.length > 0 && (
+      <section class="rounded-xl border border-gray-200 bg-surface p-5 sm:p-6">
+        <h2 class="text-base font-semibold text-gray-900">常见问题</h2>
+        <div class="mt-4 space-y-3">
+          {rule.faq.map((item) => (
+            <div class="rounded-lg border border-gray-200 bg-paper p-4">
+              <h3 class="text-sm font-medium text-gray-900">{item.q}</h3>
+              <p class="mt-1.5 text-xs leading-6 text-gray-600">{item.a}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+    )}
+  </main>
+
+  <SiteFooter />
+</BaseLayout>

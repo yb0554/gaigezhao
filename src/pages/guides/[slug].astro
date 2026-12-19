@@ -1,0 +1,187 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('guides');
+  return entries.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+interface Props {
+  entry: CollectionEntry<'guides'>;
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+
+function formatDate(date: Date): string {
+  return date.toISOString().slice(0, 10);
+}
+
+const publishedDate = formatDate(entry.data.publishedAt);
+---
+
+<BaseLayout
+  title={`${entry.data.title} — 改个照指南`}
+  description={entry.data.description}
+>
+  <SiteHeader />
+
+  <main class="mx-auto max-w-3xl space-y-6 px-4 py-8 sm:py-10">
+    <nav aria-label="面包屑导航" class="flex flex-wrap items-center gap-1.5 text-xs text-gray-500">
+      <a href="/" class="hover:text-primary">首页</a>
+      <span>/</span>
+      <a href="/guides/" class="hover:text-primary">处理指南</a>
+      <span>/</span>
+      <span class="font-medium text-gray-900">{entry.data.title}</span>
+    </nav>
+
+    <article class="rounded-xl border border-gray-200 bg-surface p-5 sm:p-8">
+      <header class="border-b border-gray-100 pb-5">
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="inline-flex items-center rounded-md border border-blue-200 bg-blue-50 px-2.5 py-0.5 font-medium text-primary">
+            {entry.data.category}
+          </span>
+          <time datetime={publishedDate} class="text-gray-500">
+            发布于 {publishedDate}
+          </time>
+        </div>
+
+        <h1 class="mt-3 text-2xl font-semibold leading-snug tracking-tight text-gray-900 sm:text-3xl">
+          {entry.data.title}
+        </h1>
+
+        <p class="mt-2.5 text-sm leading-6 text-gray-600">
+          {entry.data.description}
+        </p>
+
+        {entry.data.tags.length > 0 && (
+          <div class="mt-3 flex flex-wrap gap-1.5">
+            {entry.data.tags.map((tag) => (
+              <span class="rounded border border-gray-200 bg-paper px-2 py-0.5 text-[11px] text-gray-600">
+                #{tag}
+              </span>
+            ))}
+          </div>
+        )}
+      </header>
+
+      <div class="guide-prose mt-6">
+        <Content />
+      </div>
+    </article>
+
+    <section class="flex flex-col gap-3 rounded-xl border border-gray-200 bg-surface p-5 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <h2 class="text-sm font-semibold text-gray-900">需要立刻处理报名照片？</h2>
+        <p class="mt-0.5 text-xs text-gray-500">
+          全部处理在本地浏览器完成，零上传、断网可用。
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2.5">
+        <a
+          href="/exams/"
+          class="rounded-lg border border-gray-200 bg-paper px-3.5 py-2 text-xs font-medium text-gray-700 hover:border-primary hover:text-primary"
+        >
+          查看全部考试规则
+        </a>
+        <a
+          href="/tool"
+          class="rounded-lg bg-primary px-3.5 py-2 text-xs font-medium text-white hover:bg-blue-800"
+        >
+          打开通用工作台
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <SiteFooter />
+</BaseLayout>
+
+<style>
+  .guide-prose {
+    color: #1f2937;
+    font-size: 0.9375rem;
+    line-height: 1.75;
+  }
+
+  .guide-prose :global(h2) {
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.4;
+    color: #111827;
+  }
+
+  .guide-prose :global(h3) {
+    margin-top: 1.5rem;
+    margin-bottom: 0.5rem;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.5;
+    color: #111827;
+  }
+
+  .guide-prose :global(p) {
+    margin-top: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .guide-prose :global(ul),
+  .guide-prose :global(ol) {
+    margin-top: 0.75rem;
+    margin-bottom: 0.75rem;
+    padding-left: 1.375rem;
+  }
+
+  .guide-prose :global(ul) {
+    list-style-type: disc;
+  }
+
+  .guide-prose :global(ol) {
+    list-style-type: decimal;
+  }
+
+  .guide-prose :global(li) {
+    margin-top: 0.375rem;
+    margin-bottom: 0.375rem;
+  }
+
+  .guide-prose :global(strong) {
+    font-weight: 600;
+    color: #111827;
+  }
+
+  .guide-prose :global(a) {
+    color: #1d4ed8;
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .guide-prose :global(a:hover) {
+    color: #1e40af;
+  }
+
+  .guide-prose :global(code) {
+    border-radius: 0.25rem;
+    background-color: #f3f4f6;
+    padding: 0.125rem 0.375rem;
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    color: #111827;
+  }
+
+  .guide-prose :global(blockquote) {
+    margin: 1rem 0;
+    border-left: 3px solid #d1d5db;
+    padding-left: 1rem;
+    color: #4b5563;
+  }
+</style>
