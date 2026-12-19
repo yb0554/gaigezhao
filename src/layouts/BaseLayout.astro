@@ -1,0 +1,44 @@
+---
+import '../styles/global.css';
+
+export interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = '改个照 GaiGeZhao — 零上传开源证件照合规处理器',
+  description = '纯浏览器本地处理考试与政务证件照：零上传、离线可用、官方规则可溯源。',
+} = Astro.props;
+
+// frame-ancestors is enforced via public/_headers HTTP response header;
+// browsers ignore frame-ancestors inside <meta http-equiv="Content-Security-Policy">.
+const metaCsp = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' blob: data:",
+  "font-src 'self'",
+  "connect-src 'none'",
+  "media-src 'none'",
+  "object-src 'none'",
+  "frame-src 'none'",
+  "base-uri 'none'",
+  "form-action 'none'",
+].join('; ') + ';';
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content={metaCsp} />
+    <meta name="referrer" content="no-referrer" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+  </head>
+  <body class="min-h-screen bg-paper text-gray-900 antialiased">
+    <slot />
+  </body>
+</html>
