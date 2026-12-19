@@ -637,7 +637,7 @@ export default function PhotoStudio({
 
         {!sourceMeta || !sourcePreviewUrl ? (
           <div className="mt-4 rounded-xl border border-dashed border-gray-200 bg-paper p-6 text-center text-xs text-gray-500">
-            请先在第 2 步导入一张照片，导入后可在此拖拽裁剪构图并按需调整背景底色。
+            请先在第 1 步导入一张照片，导入后可在此拖拽裁剪构图并按需调整背景底色。
           </div>
         ) : (
           <div className="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-12">
