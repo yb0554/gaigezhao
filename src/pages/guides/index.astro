@@ -7,14 +7,10 @@ import SiteFooter from '../../components/SiteFooter.astro';
 const guides = (await getCollection('guides')).sort(
   (a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime()
 );
-
-function formatDate(date: Date): string {
-  return date.toISOString().slice(0, 10);
-}
 ---
 
 <BaseLayout
-  title="证件照处理指南与避坑教程 — 改个照 GaiGeZhao"
+  title="证件照处理指南与避坑教程 — 改个照"
   description="汇总考试报名照片压缩不模糊技巧、字节区间 1000/1024 进制换算、国考/会计/人事网官方照片处理工具避坑说明与实操指引。"
 >
   <SiteHeader />
@@ -41,12 +37,7 @@ function formatDate(date: Date): string {
               <span class="inline-flex items-center rounded-md border border-blue-200 bg-blue-50 px-2.5 py-0.5 font-medium text-primary">
                 {entry.data.category}
               </span>
-              <time
-                datetime={formatDate(entry.data.publishedAt)}
-                class="text-gray-500"
-              >
-                更新于 {formatDate(entry.data.publishedAt)}
-              </time>
+              <span class="text-gray-400">常备参考</span>
             </div>
 
             <h2 class="mt-3 text-lg font-semibold text-gray-900">

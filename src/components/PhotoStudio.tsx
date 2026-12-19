@@ -21,7 +21,7 @@ import type {
   ProcessResult,
   TargetSpec,
 } from '../core/types';
-import { isRuleExpired, type PhotoRule } from '../rules/index';
+import { getAllRules, isRuleExpired, type PhotoRule } from '../rules/index';
 import { parseSpecFromSearchParams, ruleToTargetSpec } from '../rules/toSpec';
 import BgControl from './BgControl';
 import CheckReport from './CheckReport';
@@ -31,8 +31,19 @@ import SpecForm from './SpecForm';
 
 export interface PhotoStudioProps {
   rule?: PhotoRule;
+  rules?: PhotoRule[];
   initialSpec?: TargetSpec;
 }
+
+const QUICK_PRESET_IDS = [
+  { id: 'general-1inch', label: '一寸' },
+  { id: 'general-2inch', label: '二寸' },
+  { id: 'cpa-2026-national', label: 'CPA' },
+  { id: 'fakao-2026-national', label: '法考' },
+  { id: 'gwy-2027-central-confirm', label: '国考' },
+  { id: 'ntce-2026h2-hlj', label: '教资' },
+  { id: 'psc-202605-shanghai', label: '普通话' },
+];
 
 interface SourceImageMeta {
   file: File;
@@ -155,10 +166,26 @@ function StepHeader({
   );
 }
 
-export default function PhotoStudio({ rule, initialSpec }: PhotoStudioProps) {
+export default function PhotoStudio({
+  rule,
+  rules,
+  initialSpec,
+}: PhotoStudioProps) {
+  const catalog = useMemo(() => rules ?? getAllRules(), [rules]);
+
+  const [selectedRuleId, setSelectedRuleId] = useState<string | null>(
+    () => rule?.id ?? null,
+  );
+
+  const activeRule = useMemo(() => {
+    if (rule) return rule;
+    if (!selectedRuleId) return undefined;
+    return catalog.find((r) => r.id === selectedRuleId);
+  }, [rule, catalog, selectedRuleId]);
+
   const lockedSpec = useMemo(
-    () => (rule ? ruleToTargetSpec(rule) : undefined),
-    [rule],
+    () => (activeRule ? ruleToTargetSpec(activeRule) : undefined),
+    [activeRule],
   );
 
   const [generalSpec, setGeneralSpec] = useState<TargetSpec>(
@@ -167,16 +194,38 @@ export default function PhotoStudio({ rule, initialSpec }: PhotoStudioProps) {
 
   const activeSpec = lockedSpec ?? generalSpec;
 
-  // Read URL query params on mount in general mode to support shared spec links (F9).
+  // Read `?rule=<id>` or custom spec query params on mount.
   useEffect(() => {
     if (rule || typeof window === 'undefined') return;
-    const parsed = parseSpecFromSearchParams(
-      new URLSearchParams(window.location.search),
-    );
+    const params = new URLSearchParams(window.location.search);
+    const ruleParam = params.get('rule');
+    if (ruleParam && catalog.some((r) => r.id === ruleParam)) {
+      setSelectedRuleId(ruleParam);
+      return;
+    }
+    const parsed = parseSpecFromSearchParams(params);
     if (parsed) {
+      setSelectedRuleId(null);
       setGeneralSpec(parsed);
     }
-  }, [rule]);
+  }, [rule, catalog]);
+
+  const handleSelectRule = useCallback(
+    (nextId: string | null) => {
+      setSelectedRuleId(nextId);
+      setCrop(undefined);
+      if (nextId) {
+        const found = catalog.find((r) => r.id === nextId);
+        if (found) {
+          setBgOption((prev) => ({
+            ...prev,
+            targetRgb: getInitialBgRgb(found),
+          }));
+        }
+      }
+    },
+    [catalog],
+  );
 
   const [sourceMeta, setSourceMeta] = useState<SourceImageMeta | null>(null);
   const [decodeError, setDecodeError] = useState<string | null>(null);
@@ -303,88 +352,59 @@ export default function PhotoStudio({ rule, initialSpec }: PhotoStudioProps) {
     };
   }, [sourceMeta, activeSpec, crop, bgOption, filenameVars]);
 
-  const ruleExpired = rule ? isRuleExpired(rule) : false;
+  const ruleExpired = activeRule ? isRuleExpired(activeRule) : false;
   const specBadges = formatSpecBadges(activeSpec);
   const targetAspect = resolveSpecAspect(activeSpec, sourceMeta);
 
   return (
     <div className="space-y-6">
-      {/* Step 1: Rule summary or General SpecForm */}
+      {/* Imported rule banner when arriving from an exam page */}
+      {activeRule && (
+        <div className="rounded-xl border border-blue-200 bg-blue-50/70 px-4 py-3 text-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="rounded bg-primary px-2 py-0.5 text-xs font-medium text-white">
+                已导入规格
+              </span>
+              <span className="font-semibold text-gray-900">{activeRule.name}</span>
+              <span className="text-xs text-gray-600">
+                （{activeRule.authority}
+                {activeRule.scope.year ? ` · ${activeRule.scope.year}年` : ''}）
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center gap-3 text-xs">
+              <a
+                href={`/exams/${activeRule.id}/`}
+                className="font-medium text-primary hover:underline"
+              >
+                查看官方要求与原文 →
+              </a>
+              {!rule && (
+                <button
+                  type="button"
+                  onClick={() => handleSelectRule(null)}
+                  className="text-gray-600 hover:text-gray-900 hover:underline"
+                >
+                  切回自定义
+                </button>
+              )}
+            </div>
+          </div>
+          {ruleExpired && (
+            <div className="mt-2 flex items-start gap-1.5 text-xs text-warning">
+              <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              <span>该规则为历史/上年度官方公告，仅供参考，报名前请核对最新简章。</span>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Step 1: Import photo first — ready immediately */}
       <section className="rounded-xl border border-gray-200 bg-surface p-4 sm:p-6">
         <StepHeader
           step={1}
-          title={rule ? '当前考试/政务规格' : '设置目标证件照规格'}
-          subtitle={
-            rule ? `${rule.authority} · ${rule.scope.region_label ?? rule.scope.region}` : '通用自由调整模式'
-          }
-        />
-
-        <div className="mt-4 space-y-3">
-          {rule ? (
-            <>
-              {ruleExpired && (
-                <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-warning">
-                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-                  <span>
-                    <strong>上年度官方规则，仅供参考，请核对最新公告：</strong>
-                    当前日期已超过该规则有效期或规则已标记为历史版本，报名前请务必以官方当年最新简章为准。
-                  </span>
-                </div>
-              )}
-
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                <div className="space-y-1">
-                  <h2 className="text-lg font-semibold text-gray-900">
-                    {rule.name}
-                  </h2>
-                  <p className="text-xs text-gray-500">
-                    主管机构：{rule.authority}
-                    {rule.scope.year ? ` · ${rule.scope.year}年` : ''}
-                    {rule.scope.batch ? ` · ${rule.scope.batch}` : ''}
-                    {rule.scope.applies_to ? ` · 适用：${rule.scope.applies_to}` : ''}
-                  </p>
-                </div>
-
-                {rule.sources[0] && (
-                  <a
-                    href={rule.sources[0].url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-gray-200 bg-paper px-3 py-1.5 text-xs font-medium text-primary hover:bg-blue-50"
-                  >
-                    查看官方原文
-                    <ExternalLink className="h-3.5 w-3.5" />
-                  </a>
-                )}
-              </div>
-
-              <div className="flex flex-wrap gap-2">
-                {specBadges.map((badge) => (
-                  <span
-                    key={badge}
-                    className="rounded-md border border-gray-200 bg-paper px-2.5 py-1 text-xs font-medium text-gray-700"
-                  >
-                    {badge}
-                  </span>
-                ))}
-              </div>
-            </>
-          ) : (
-            <SpecForm
-              spec={generalSpec}
-              onChange={setGeneralSpec}
-              onReset={() => setGeneralSpec(initialSpec ?? DEFAULT_GENERAL_SPEC)}
-            />
-          )}
-        </div>
-      </section>
-
-      {/* Step 2: Import photo */}
-      <section className="rounded-xl border border-gray-200 bg-surface p-4 sm:p-6">
-        <StepHeader
-          step={2}
-          title="导入本地照片"
-          subtitle="纯浏览器内存处理 · 断网可用 · 零上传"
+          title="选择或拖入照片"
+          subtitle="全程在你的设备本地处理，不会上传到服务器"
         />
 
         <div className="mt-4 space-y-3">
@@ -429,10 +449,10 @@ export default function PhotoStudio({ rule, initialSpec }: PhotoStudioProps) {
           >
             <Upload className="h-7 w-7 text-primary" />
             <p className="mt-2.5 text-sm font-medium text-gray-900">
-              {sourceMeta ? '点击或拖拽替换照片' : '点击选择或拖拽照片到此处'}
+              {sourceMeta ? '点击或拖拽替换照片' : '点击选择照片，或直接拖到这里'}
             </p>
             <p className="mt-1 text-xs text-gray-500">
-              支持真实 JPG、PNG、WebP 文件，自动识别魔数格式与扶正 EXIF 方向
+              支持 JPG / PNG / WebP · 自动识别真实格式并扶正方向
             </p>
             <span className="mt-3 inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-success">
               <ShieldCheck className="h-3.5 w-3.5" />
@@ -471,6 +491,138 @@ export default function PhotoStudio({ rule, initialSpec }: PhotoStudioProps) {
                 )}
               </div>
             </div>
+          )}
+        </div>
+      </section>
+
+      {/* Step 2: Choose exam preset or customize specs */}
+      <section className="rounded-xl border border-gray-200 bg-surface p-4 sm:p-6">
+        <StepHeader
+          step={2}
+          title="选择目标规格（预设或自定义）"
+          subtitle="一键套用常用考试/证件照规格，或手动输入像素、KB 区间与格式"
+        />
+
+        <div className="mt-4 space-y-4">
+          {!rule && (
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleSelectRule(null)}
+                  className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+                    !activeRule
+                      ? 'border-primary bg-primary text-white'
+                      : 'border-gray-200 bg-paper text-gray-700 hover:bg-gray-100'
+                  }`}
+                >
+                  自定义规格
+                </button>
+                {QUICK_PRESET_IDS.map((item) => {
+                  const active = selectedRuleId === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => handleSelectRule(item.id)}
+                      className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+                        active
+                          ? 'border-primary bg-primary text-white'
+                          : 'border-gray-200 bg-paper text-gray-700 hover:bg-gray-100'
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                <label
+                  htmlFor="rule-preset-select"
+                  className="shrink-0 text-xs font-medium text-gray-600"
+                >
+                  全部考试与证件照预设：
+                </label>
+                <select
+                  id="rule-preset-select"
+                  value={selectedRuleId ?? ''}
+                  onChange={(e) => handleSelectRule(e.target.value || null)}
+                  className="w-full rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs text-gray-900 focus:border-primary focus:outline-none sm:max-w-sm"
+                >
+                  <option value="">自定义（手动输入宽高、KB 区间、格式、DPI）</option>
+                  {catalog.map((r) => (
+                    <option key={r.id} value={r.id}>
+                      {r.name}
+                      {r.scope.year ? ` (${r.scope.year})` : ''}
+                      {r.scope.region_label && r.scope.region !== 'national'
+                        ? ` · ${r.scope.region_label}`
+                        : ''}
+                    </option>
+                  ))}
+                </select>
+                <a
+                  href="/exams/"
+                  className="shrink-0 text-xs font-medium text-primary hover:underline"
+                >
+                  查看全部考试官方要求 →
+                </a>
+              </div>
+            </div>
+          )}
+
+          {activeRule ? (
+            <div className="space-y-3 rounded-lg border border-gray-200 bg-paper p-3.5">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <h4 className="text-sm font-semibold text-gray-900">
+                    {activeRule.name}
+                  </h4>
+                  <p className="text-xs text-gray-500">
+                    {activeRule.authority}
+                    {activeRule.scope.year ? ` · ${activeRule.scope.year}年` : ''}
+                    {activeRule.scope.region_label ? ` · ${activeRule.scope.region_label}` : ''}
+                    {activeRule.scope.batch ? ` · ${activeRule.scope.batch}` : ''}
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <a
+                    href={`/exams/${activeRule.id}/`}
+                    className="inline-flex items-center gap-1 rounded-md border border-gray-200 bg-white px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50"
+                  >
+                    规则详情
+                  </a>
+                  {activeRule.sources[0] && (
+                    <a
+                      href={activeRule.sources[0].url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 rounded-md border border-gray-200 bg-white px-2.5 py-1 text-xs font-medium text-primary hover:bg-blue-50"
+                    >
+                      官方原文
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                {specBadges.map((badge) => (
+                  <span
+                    key={badge}
+                    className="rounded-md border border-gray-200 bg-white px-2.5 py-1 text-xs font-medium text-gray-700"
+                  >
+                    {badge}
+                  </span>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <SpecForm
+              spec={generalSpec}
+              onChange={setGeneralSpec}
+              onReset={() => setGeneralSpec(initialSpec ?? DEFAULT_GENERAL_SPEC)}
+            />
           )}
         </div>
       </section>

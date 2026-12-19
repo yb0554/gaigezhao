@@ -517,7 +517,7 @@ export function renderFilename(
   pattern: string | undefined,
   vars: Record<string, string> | undefined,
   format: SupportedFormat,
-  fallbackBase = 'gaigezhao',
+  fallbackBase = 'photo',
 ): string {
   const ext = extensionForFormat(format);
   const safeFallback = sanitizeFilenameSegment(fallbackBase).replace(

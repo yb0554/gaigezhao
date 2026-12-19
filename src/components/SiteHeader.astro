@@ -2,9 +2,8 @@
 const currentPath = Astro.url.pathname;
 
 const navItems = [
-  { href: '/', label: '首页', match: (p: string) => p === '/' },
-  { href: '/exams/', label: '考试规则', match: (p: string) => p.startsWith('/exams') },
-  { href: '/tool', label: '通用工具', match: (p: string) => p.startsWith('/tool') },
+  { href: '/', label: '改图工具', match: (p: string) => p === '/' || p.startsWith('/tool') },
+  { href: '/exams/', label: '考试规格库', match: (p: string) => p.startsWith('/exams') },
   { href: '/guides/', label: '实用指南', match: (p: string) => p.startsWith('/guides') },
   { href: '/privacy', label: '零上传验证', match: (p: string) => p.startsWith('/privacy') },
 ];
@@ -18,7 +17,7 @@ const githubUrl = 'https://github.com/gaigezhao/gaigezhao';
       <a
         href="/"
         class="inline-flex shrink-0 items-center gap-2.5 text-gray-900 hover:opacity-90"
-        aria-label="改个照 GaiGeZhao 首页"
+        aria-label="改个照首页"
       >
         <svg
           class="h-7 w-7 shrink-0 text-primary"
@@ -49,12 +48,7 @@ const githubUrl = 'https://github.com/gaigezhao/gaigezhao';
             stroke-linecap="round"
           />
         </svg>
-        <span class="flex items-center gap-2">
-          <span class="text-base font-semibold tracking-tight text-gray-900">改个照</span>
-          <span class="rounded border border-blue-200 bg-blue-50 px-1.5 py-0.5 font-mono text-[11px] font-medium text-primary">
-            GaiGeZhao
-          </span>
-        </span>
+        <span class="text-base font-semibold tracking-tight text-gray-900">改个照</span>
       </a>
 
       <nav class="hidden items-center gap-1 md:flex" aria-label="主导航">

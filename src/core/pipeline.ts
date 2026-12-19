@@ -155,10 +155,21 @@ export async function processPhotoFile(
   options: ProcessPhotoOptions,
 ): Promise<ProcessResult> {
   const { file, spec, crop, bgOption, filenameVars, maxDimension } = options;
+  const baseFromFile =
+    'name' in file && typeof file.name === 'string' && file.name.trim()
+      ? file.name.replace(/\.[^.]+$/, '')
+      : 'photo';
+  const dimSuffix = spec.exact
+    ? `${spec.exact[0]}x${spec.exact[1]}`
+    : spec.min
+      ? `${spec.min[0]}x${spec.min[1]}`
+      : '';
+  const fallbackBase = dimSuffix ? `${baseFromFile}_${dimSuffix}` : baseFromFile;
   const filename = renderFilename(
     spec.filenamePattern,
     filenameVars,
     spec.format,
+    fallbackBase,
   );
 
   const decoded = await decodeImageSafe(file, maxDimension);

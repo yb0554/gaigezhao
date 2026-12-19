@@ -177,7 +177,7 @@ describe('renderFilename', () => {
   });
 
   it('falls back cleanly when pattern is missing or resolves to empty', () => {
-    expect(renderFilename(undefined, undefined, 'jpeg')).toBe('gaigezhao.jpg');
+    expect(renderFilename(undefined, undefined, 'jpeg')).toBe('photo.jpg');
     expect(renderFilename('{missing}', {}, 'png', 'id_photo')).toBe(
       'id_photo.png',
     );
