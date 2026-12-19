@@ -69,14 +69,14 @@ function formatFlowMeta(flow: RuleFlow): { label: string; summary: string; cls: 
     case 'direct_upload':
       return {
         label: '直接上传',
-        summary: '可在下方本地工作台裁剪、调整尺寸与体积后，直接导出上传至官方报名系统。',
+        summary: '可点击「按此规格立即处理照片」前往本地工作台裁剪、调整尺寸与体积后，直接导出上传至官方报名系统。',
         cls: 'border-blue-200 bg-blue-50 text-primary',
       };
     case 'official_tool':
       return {
         label: '需官方工具预处理',
         summary:
-          '报名系统仅接收经官方桌面程序审核/导出的照片。下方工作台用于提前准备好“合规源照片”，再送入官方工具。',
+          '报名系统仅接收经官方桌面程序审核/导出的照片。可前往本地工作台提前准备好“合规源照片”，再送入官方工具。',
         cls: 'border-slate-200 bg-slate-100 text-slate-700',
       };
     case 'official_app':
@@ -85,7 +85,7 @@ function formatFlowMeta(flow: RuleFlow): { label: string; summary: string; cls: 
       return {
         label: '官方APP/现场',
         summary:
-          '该场景需通过官方指定移动端应用、现场采集或专用回执通道完成，下方参数与本地预览仅供前置核对参考。',
+          '该场景需通过官方指定移动端应用、现场采集或专用回执通道完成，以下参数仅供前置核对参考，也可前往本地工作台做前置预览。',
         cls: 'border-amber-200 bg-amber-50 text-warning',
       };
   }
@@ -411,7 +411,7 @@ const jsonLd =
             )}
             {req.official_tool?.note && <li>官方说明：{req.official_tool.note}</li>}
             <li>
-              <strong>Mac / 手机用户操作建议：</strong>先使用下方本地工作台把源照片裁好比例、换为要求的纯色底、清理 EXIF 旋转并导出真实 JPEG；随后借用 Windows 电脑运行一次官方工具审核导出，切勿修改官方工具输出的文件名。
+              <strong>Mac / 手机用户操作建议：</strong>先点击页面上的「按此规格立即处理照片」前往本地工作台，把源照片裁好比例、换为要求的纯色底、清理 EXIF 旋转并导出真实 JPEG；随后借用 Windows 电脑运行一次官方工具审核导出，切勿修改官方工具输出的文件名。
             </li>
           </ul>
 
