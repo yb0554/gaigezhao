@@ -1,0 +1,54 @@
+{
+  "id": "psc-202605-shanghai",
+  "scene": "exam",
+  "name": "普通话水平测试（上海2026年5月）",
+  "aliases": ["普通话", "PSC"],
+  "authority": "上海市教育考试院",
+  "scope": {
+    "year": 2026,
+    "region": "CN-SH",
+    "region_label": "上海市",
+    "batch": "2026年5月"
+  },
+  "flow": "direct_upload",
+  "status": "verified",
+  "valid_from": "2026-04-27",
+  "valid_until": "2026-06-30",
+  "requirements": {
+    "pixels": {
+      "level": "H",
+      "exact": [390, 567],
+      "no_upscale": true
+    },
+    "bytes": {
+      "level": "H",
+      "raw": "不超过1MB",
+      "max": 1000000
+    },
+    "format": {
+      "level": "H",
+      "any_of": ["jpeg"]
+    },
+    "background": {
+      "level": "V",
+      "any_of": ["white"],
+      "note": "白底为宜"
+    },
+    "process_notes": [
+      {
+        "level": "P",
+        "text": "网报照片仅用于准考证打印，证书照片须测试当天现场采集"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "2026年5月普通话水平测试报名即将开始（上海市教育考试院）",
+      "url": "https://cdn.shanghai.gov.cn/nw17239/20260427/9f9f66f780e349cb8723f994d21aea0c.html",
+      "published": "2026-04-27",
+      "checked": "2026-12-19",
+      "credibility": "official_regional"
+    }
+  ],
+  "unverified": []
+}

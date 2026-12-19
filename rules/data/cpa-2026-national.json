@@ -1,0 +1,60 @@
+{
+  "id": "cpa-2026-national",
+  "scene": "exam",
+  "name": "注册会计师全国统一考试",
+  "aliases": ["CPA", "注会"],
+  "authority": "中国注册会计师协会",
+  "scope": {
+    "year": 2026,
+    "region": "national",
+    "region_label": "全国",
+    "applies_to": "首次报名人员"
+  },
+  "flow": "direct_upload",
+  "status": "verified",
+  "valid_from": "2026-03-11",
+  "valid_until": "2026-12-31",
+  "requirements": {
+    "pixels": {
+      "level": "H",
+      "exact": [178, 220],
+      "no_upscale": true
+    },
+    "bytes": {
+      "level": "H",
+      "raw": "2-20K",
+      "min": 2048,
+      "max": 20000
+    },
+    "format": {
+      "level": "H",
+      "any_of": ["jpeg"]
+    },
+    "dpi": {
+      "level": "H",
+      "min": 96
+    },
+    "background": {
+      "level": "V",
+      "any_of": ["white"]
+    },
+    "composition": {
+      "level": "V",
+      "notes": ["1寸正面免冠", "同步用于准考证和合格证书"]
+    },
+    "recency": {
+      "level": "A",
+      "months": 12
+    }
+  },
+  "sources": [
+    {
+      "title": "中注协有关负责人就2026年注册会计师全国统一考试报名相关事项答记者问",
+      "url": "https://www.cicpa.org.cn/xxfb/news/202603/t20260311_65853.html",
+      "published": "2026-03-11",
+      "checked": "2026-12-19",
+      "credibility": "official"
+    }
+  ],
+  "unverified": []
+}

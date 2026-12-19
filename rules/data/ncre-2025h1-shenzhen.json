@@ -1,0 +1,54 @@
+{
+  "id": "ncre-2025h1-shenzhen",
+  "scene": "exam",
+  "name": "全国计算机等级考试（深圳考区）",
+  "aliases": ["NCRE", "计算机二级"],
+  "authority": "深圳市（广东省教育考试院要求）",
+  "scope": {
+    "year": 2025,
+    "region": "CN-GD-SZ",
+    "region_label": "深圳市",
+    "batch": "上半年第75次"
+  },
+  "flow": "direct_upload",
+  "status": "expired",
+  "valid_from": null,
+  "valid_until": null,
+  "requirements": {
+    "pixels": {
+      "level": "H",
+      "min": [144, 192],
+      "no_upscale": true
+    },
+    "bytes": {
+      "level": "H",
+      "raw": "20KB-200KB",
+      "min": 20480,
+      "max": 200000
+    },
+    "format": {
+      "level": "H",
+      "any_of": ["jpeg"],
+      "extension": ".jpg"
+    },
+    "background": {
+      "level": "V",
+      "any_of": ["white"]
+    },
+    "filename": {
+      "level": "H",
+      "pattern": "{id_number}.jpg",
+      "note": "与报名证件号码一致，注意全半角"
+    }
+  },
+  "sources": [
+    {
+      "title": "2025年上半年（第75次）全国计算机等级考试（NCRE）深圳考区报考简章",
+      "url": "https://www.sz.gov.cn/ztfw/jyly/wyk/content/post_11923850.html",
+      "published": "2025",
+      "checked": "2026-12-19",
+      "credibility": "official_regional"
+    }
+  ],
+  "unverified": ["其他省份", "2026年次"]
+}

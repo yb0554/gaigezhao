@@ -1,0 +1,41 @@
+{
+  "id": "fakao-2026-national",
+  "scene": "exam",
+  "name": "国家统一法律职业资格考试",
+  "aliases": ["法考", "司法考试"],
+  "authority": "司法部",
+  "scope": {
+    "year": 2026,
+    "region": "national",
+    "region_label": "全国"
+  },
+  "flow": "direct_upload",
+  "status": "verified",
+  "valid_from": null,
+  "valid_until": "2026-12-31",
+  "requirements": {
+    "pixels": {
+      "level": "H",
+      "exact": [413, 626],
+      "no_upscale": true
+    },
+    "background": {
+      "level": "V",
+      "any_of": ["red", "blue", "white"]
+    },
+    "recency": {
+      "level": "A",
+      "months": 3
+    }
+  },
+  "sources": [
+    {
+      "title": "2026年国家统一法律职业资格考试公告",
+      "url": "https://www.moj.gov.cn/pub/sfbgw/zwxxgk/fdzdgknr/fdzdgknrtzwj/202606/t20260605_536058.html",
+      "published": "2026-06-04",
+      "checked": "2026-12-19",
+      "credibility": "official"
+    }
+  ],
+  "unverified": ["文件大小", "格式", "报名系统内是否提供处理工具"]
+}

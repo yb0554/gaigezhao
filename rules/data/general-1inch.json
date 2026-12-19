@@ -1,0 +1,54 @@
+{
+  "id": "general-1inch",
+  "scene": "general",
+  "name": "常用一寸证件照",
+  "aliases": ["一寸", "标准一寸", "1寸"],
+  "authority": "通用证件照印刷标准",
+  "scope": {
+    "year": null,
+    "region": "national",
+    "region_label": "全国"
+  },
+  "flow": "direct_upload",
+  "status": "verified",
+  "valid_from": null,
+  "valid_until": null,
+  "requirements": {
+    "pixels": {
+      "level": "H",
+      "exact": [295, 413],
+      "aspect": "25:35",
+      "no_upscale": true,
+      "note": "25×35mm 按 300 DPI 换算"
+    },
+    "format": {
+      "level": "H",
+      "any_of": ["jpeg", "png"]
+    },
+    "dpi": {
+      "level": "H",
+      "exact": 300
+    },
+    "background": {
+      "level": "V",
+      "any_of": ["white", "blue", "red"],
+      "preferred": "white",
+      "allow_replace": true
+    },
+    "composition": {
+      "level": "V",
+      "notes": ["物理尺寸 25×35mm（300 DPI）", "正面免冠，露出双耳与眉毛"]
+    }
+  },
+  "sources": [
+    {
+      "title": "国内常用证件照印刷尺寸换算（300 DPI）",
+      "url": "https://github.com/gaigezhao/gaigezhao",
+      "publisher": "GaiGeZhao 常用换算",
+      "published": null,
+      "checked": "2026-12-19",
+      "credibility": "secondary"
+    }
+  ],
+  "unverified": []
+}

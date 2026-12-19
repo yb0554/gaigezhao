@@ -1,0 +1,54 @@
+{
+  "id": "ntce-2026h2-hlj",
+  "scene": "exam",
+  "name": "中小学教师资格考试（黑龙江2026下半年面试）",
+  "aliases": ["教资", "教师资格证"],
+  "authority": "黑龙江省招生考试院",
+  "scope": {
+    "year": 2026,
+    "region": "CN-HL",
+    "region_label": "黑龙江省",
+    "batch": "下半年面试"
+  },
+  "flow": "direct_upload",
+  "status": "verified",
+  "valid_from": "2026-10-26",
+  "valid_until": "2026-12-31",
+  "requirements": {
+    "bytes": {
+      "level": "H",
+      "raw": "不大于200k",
+      "max": 200000
+    },
+    "format": {
+      "level": "H",
+      "any_of": ["jpeg"]
+    },
+    "background": {
+      "level": "V",
+      "any_of": ["white"]
+    },
+    "composition": {
+      "level": "V",
+      "notes": ["显示头部和肩的上部", "不允许佩戴帽子/头巾/发带/墨镜"]
+    },
+    "recency": {
+      "level": "A",
+      "months": 6
+    },
+    "no_retouch": {
+      "level": "A",
+      "note": "不得存在涂抹痕迹，不得进行任何修图处理，严禁美颜加工，不得翻拍已有照片"
+    }
+  },
+  "sources": [
+    {
+      "title": "黑龙江省2026年下半年中小学教师资格面试公告",
+      "url": "https://www.hlj.gov.cn/",
+      "published": "2026-10-26",
+      "checked": "2026-12-19",
+      "credibility": "official_regional"
+    }
+  ],
+  "unverified": ["黑龙江页面固定直链需补录", "像素尺寸由报名系统裁剪框控制"]
+}

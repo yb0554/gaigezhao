@@ -1,0 +1,53 @@
+{
+  "id": "gwy-2027-central-confirm",
+  "scene": "exam",
+  "name": "中央机关及其直属机构2027年度考试录用公务员（报名确认）",
+  "aliases": ["国考", "公务员考试"],
+  "authority": "国家公务员局",
+  "scope": {
+    "year": 2027,
+    "region": "national",
+    "region_label": "全国",
+    "batch": "报名确认"
+  },
+  "flow": "official_tool",
+  "status": "verified",
+  "valid_from": null,
+  "valid_until": null,
+  "requirements": {
+    "pixels": {
+      "level": "H",
+      "min": [295, 413],
+      "no_upscale": true,
+      "note": "源照片要求；禁止将像素不足的照片放大后使用"
+    },
+    "format": {
+      "level": "H",
+      "any_of": ["jpeg"]
+    },
+    "background": {
+      "level": "V",
+      "any_of": ["blue", "white"]
+    },
+    "no_retouch": {
+      "level": "A"
+    },
+    "official_tool": {
+      "level": "P",
+      "name": "照片处理工具",
+      "platform": "windows",
+      "url": "http://gwy.cpta.com.cn/gagwy/qa_downzpclgj.jsp",
+      "output": "报名照片.JPG 约10K"
+    }
+  },
+  "sources": [
+    {
+      "title": "照片处理工具使用说明（2027年度报名确认及准考证打印平台）",
+      "url": "http://gwy.cpta.com.cn/gagwy/qa_downzpclgj.jsp",
+      "published": null,
+      "checked": "2026-12-19",
+      "credibility": "official"
+    }
+  ],
+  "unverified": ["网上报名（非确认阶段）是否另有照片要求"]
+}

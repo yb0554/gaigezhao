@@ -1,0 +1,57 @@
+{
+  "id": "driver-license-beijing",
+  "scene": "civil",
+  "name": "机动车驾驶证照片（北京）",
+  "aliases": ["北京驾驶证", "驾照照片"],
+  "authority": "北京市公安局公安交通管理局",
+  "scope": {
+    "year": null,
+    "region": "CN-BJ",
+    "region_label": "北京市"
+  },
+  "flow": "official_app",
+  "status": "verified",
+  "valid_from": null,
+  "valid_until": null,
+  "requirements": {
+    "pixels": {
+      "level": "H",
+      "exact": [520, 756],
+      "no_upscale": true
+    },
+    "bytes": {
+      "level": "H",
+      "raw": "不超过300K",
+      "max": 300000
+    },
+    "format": {
+      "level": "H",
+      "any_of": ["png"]
+    },
+    "alpha": {
+      "level": "H",
+      "required": true,
+      "note": "32位带透明通道，背景透明化，人像边缘无明显失真"
+    },
+    "background": {
+      "level": "H",
+      "any_of": ["transparent"],
+      "preferred": "transparent",
+      "allow_replace": false
+    },
+    "no_retouch": {
+      "level": "A"
+    }
+  },
+  "sources": [
+    {
+      "title": "机动车驾驶证照片要求",
+      "url": "https://jtgl.beijing.gov.cn/jgj/93950/bszn/325741235/index.html",
+      "published": null,
+      "checked": "2026-12-19",
+      "credibility": "official_regional"
+    }
+  ],
+  "unverified": [],
+  "notes": "透明背景必须抠图，是规则明确要求处理背景的少数场景"
+}

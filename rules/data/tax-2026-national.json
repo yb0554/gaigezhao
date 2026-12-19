@@ -1,0 +1,52 @@
+{
+  "id": "tax-2026-national",
+  "scene": "exam",
+  "name": "全国税务师职业资格考试",
+  "aliases": ["税务师"],
+  "authority": "中国注册税务师协会",
+  "scope": {
+    "year": 2026,
+    "region": "national",
+    "region_label": "全国"
+  },
+  "flow": "official_tool",
+  "status": "verified",
+  "valid_from": null,
+  "valid_until": null,
+  "requirements": {
+    "pixels": {
+      "level": "H",
+      "exact": [295, 413],
+      "no_upscale": true
+    },
+    "format": {
+      "level": "H",
+      "any_of": ["jpeg"]
+    },
+    "background": {
+      "level": "V",
+      "any_of": ["white"]
+    },
+    "official_tool": {
+      "level": "P",
+      "name": "照片处理工具",
+      "note": "报名系统首页问题解答栏目下载"
+    },
+    "process_notes": [
+      {
+        "level": "P",
+        "text": "首次报名完成后及后续报名期内不得更换"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "title": "中国注册税务师协会 2026年度税务师职业资格考试报名公告",
+      "url": "https://www.cctaa.cn/zxtz/202604/t20260429_1157571.html",
+      "published": "2026-04-29",
+      "checked": "2026-12-19",
+      "credibility": "official"
+    }
+  ],
+  "unverified": ["文件大小要求", "工具输出规格"]
+}

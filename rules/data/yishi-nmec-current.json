@@ -1,0 +1,54 @@
+{
+  "id": "yishi-nmec-current",
+  "scene": "exam",
+  "name": "医师资格考试",
+  "aliases": ["执业医师", "医考"],
+  "authority": "国家医学考试中心",
+  "scope": {
+    "year": null,
+    "region": "national",
+    "region_label": "全国"
+  },
+  "flow": "official_tool",
+  "status": "verified",
+  "valid_from": null,
+  "valid_until": null,
+  "requirements": {
+    "bytes": {
+      "level": "H",
+      "raw": "<30kb",
+      "max": 29999
+    },
+    "format": {
+      "level": "H",
+      "any_of": ["jpeg"]
+    },
+    "background": {
+      "level": "V",
+      "any_of": ["white"]
+    },
+    "composition": {
+      "level": "V",
+      "notes": ["小2寸（官方原文未公开具体像素尺寸）"]
+    },
+    "recency": {
+      "level": "A",
+      "months": 6
+    },
+    "official_tool": {
+      "level": "P",
+      "name": "医考报名照片检测工具",
+      "note": "报名系统不接受未经工具检测的照片"
+    }
+  },
+  "sources": [
+    {
+      "title": "国家医学考试网 网上报名须知",
+      "url": "https://www2.nmec.org.cn/wangbao/nme/sp/root/index/doc1.html",
+      "published": null,
+      "checked": "2026-12-19",
+      "credibility": "official"
+    }
+  ],
+  "unverified": ["官方未公开具体像素尺寸（仅标注小2寸）"]
+}

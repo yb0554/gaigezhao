@@ -1,0 +1,55 @@
+{
+  "id": "kjzc-mof-current",
+  "scene": "exam",
+  "name": "全国会计专业技术资格考试（初级、中级）",
+  "aliases": ["会计职称", "初级会计", "中级会计"],
+  "authority": "财政部会计财务评价中心",
+  "scope": {
+    "year": null,
+    "region": "national",
+    "region_label": "全国"
+  },
+  "flow": "official_tool",
+  "status": "verified",
+  "valid_from": null,
+  "valid_until": null,
+  "requirements": {
+    "pixels": {
+      "level": "H",
+      "min": [295, 413],
+      "no_upscale": true
+    },
+    "bytes": {
+      "level": "H",
+      "raw": ">10KB",
+      "min": 10241,
+      "note": "按 1KB = 1024B 从严取值（>10240B）"
+    },
+    "format": {
+      "level": "H",
+      "any_of": ["jpeg"]
+    },
+    "background": {
+      "level": "V",
+      "any_of": ["white", "blue", "red"],
+      "preferred": "white"
+    }
+  },
+  "sources": [
+    {
+      "title": "全国会计人员统一服务管理平台操作手册（照片信息维护）",
+      "url": "https://kzp.mof.gov.cn/manual.html",
+      "published": null,
+      "checked": "2026-12-19",
+      "credibility": "official"
+    },
+    {
+      "title": "关于2021年度全国会计专业技术初级、高级资格考试…（含照片审核处理工具要求，白底）",
+      "url": "https://kzp.mof.gov.cn/content.jsp?infoid=1674&class_id=01_01&child_class_id=",
+      "published": "2021",
+      "checked": "2026-12-19",
+      "credibility": "official"
+    }
+  ],
+  "unverified": ["2027年度报名简章原文", "当前是否仍强制使用离线审核工具（手册显示系统内可在线裁剪）"]
+}
