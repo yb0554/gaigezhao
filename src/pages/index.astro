@@ -4,6 +4,7 @@ import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import PhotoStudio from '../components/PhotoStudio';
 import { getAllRules, type PhotoRule, type RuleFlow } from '../rules/index';
+import { GITHUB_REPO_URL, SITE_NAME, resolveSiteUrl } from '../lib/site';
 
 const allRules = getAllRules();
 
@@ -77,13 +78,81 @@ const comparisons = [
   },
 ];
 
-const githubUrl = 'https://github.com/yb0554/gaigezhao';
+const githubUrl = GITHUB_REPO_URL;
+
+const homeFaqs = [
+  {
+    q: '改个照真的不会上传我的照片吗？',
+    a: '不会。所有照片解码、裁剪、红/白/蓝纯色换底、KB 区间压缩、DPI 写入和导出前二次复核都在您的浏览器本地内存完成，页面通过严格 CSP（connect-src \'none\'）阻断一切网络外传请求，加载后断网或开启飞行模式依然可用。',
+  },
+  {
+    q: '改个照收费吗？需要注册登录吗？',
+    a: '完全免费、开源（MIT 协议）、无广告、免登录、无付费会员墙。也没有任何第三方统计脚本或追踪代码。',
+  },
+  {
+    q: '为什么国考、税务师、医师资格等考试提示“需官方工具预处理”？',
+    a: '部分考试报名系统仅接收经过官方 Windows 桌面工具检测并导出的照片文件，任何第三方网页都无法替代官方工具。改个照会明确标注处理流程，帮助您先把像素、比例、底色与真实 JPEG 格式准备合格，再送入官方工具。',
+  },
+  {
+    q: '目录里没有我要报名的考试或证件照尺寸怎么办？',
+    a: '您可以直接在首页工作台或通用工具页使用「自定义规格」，自由填写精确或最小像素、KB 文件大小区间、图片格式与 DPI，还可以通过 URL 参数生成分享链接发给同学或同事。',
+  },
+  {
+    q: '手机或 Mac 电脑能使用改个照吗？',
+    a: '可以。只要用现代浏览器（Chrome、Safari、Edge 等）打开网页就能直接使用，无需安装软件。微信等内置浏览器可能对保存图片做二次压缩，建议点击右上角在系统浏览器中打开后再导出原图。',
+  },
+];
+
+const homeJsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebApplication',
+      name: SITE_NAME,
+      alternateName: 'GaiGeZhao',
+      description:
+        '免费开源的纯浏览器本地考试与证件照规格处理工具，零上传（connect-src none）、断网可用，内置官方考试规格与原文溯源。',
+      applicationCategory: 'UtilitiesApplication',
+      operatingSystem: 'Web Browser',
+      inLanguage: 'zh-CN',
+      isAccessibleForFree: true,
+      offers: {
+        '@type': 'Offer',
+        price: '0',
+        priceCurrency: 'CNY',
+      },
+      ...(resolveSiteUrl('/') ? { url: resolveSiteUrl('/') } : {}),
+      featureList: [
+        '纯浏览器本地处理，严格 CSP（connect-src none）零上传',
+        '精确像素裁剪与最小像素自适应分辨率',
+        '精确控制 KB 文件大小区间（二分求解画质）',
+        '纯算法红/白/蓝纯色换底（不改五官、零 AI 重绘）',
+        '导出前真实字节二次复核、DPI 写入与 EXIF/GPS 清除',
+        `内置 ${allRules.length} 条官方考试与证件照规则并附原文来源`,
+      ],
+      sameAs: [githubUrl],
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: homeFaqs.map((item) => ({
+        '@type': 'Question',
+        name: item.q,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: item.a,
+        },
+      })),
+    },
+  ],
+};
 ---
 
 <BaseLayout
   title="改个照 — 免费开源的考试与证件照规格处理工具"
   description="打开即用，纯本地零上传。适用于国考、教资、CPA、法考、雅思、托福、GRE 及一寸二寸等各类照片尺寸修改、KB 区间压缩与红白蓝换底。"
+  keywords={['证件照', '考试报名照片', '照片改尺寸', '照片压缩KB', '红白蓝换底', '国考照片', 'CPA照片', '法考照片', '零上传', '开源工具']}
 >
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(homeJsonLd)} />
   <SiteHeader />
 
   <main class="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
@@ -270,6 +339,24 @@ const githubUrl = 'https://github.com/yb0554/gaigezhao';
           </tbody>
         </table>
       </div>
+    </section>
+
+    <!-- FAQ Section (matches FAQPage JSON-LD) -->
+    <section class="mt-14 border-t border-hairline pt-10" aria-labelledby="home-faq-heading">
+      <h2 id="home-faq-heading" class="text-lg font-medium tracking-tight text-ink">
+        常见问题
+      </h2>
+      <p class="mt-1 text-xs text-ink-secondary">
+        关于隐私安全、收费模式与官方工具流程的直接说明。
+      </p>
+      <dl class="mt-5 divide-y divide-hairline overflow-hidden rounded-2xl border border-hairline bg-surface shadow-[0_1px_2px_rgba(60,64,67,0.05)]">
+        {homeFaqs.map((item) => (
+          <div class="px-5 py-4">
+            <dt class="text-sm font-medium text-ink">{item.q}</dt>
+            <dd class="mt-1.5 text-xs leading-6 text-ink-secondary">{item.a}</dd>
+          </div>
+        ))}
+      </dl>
     </section>
 
     <!-- Calm Open-Source Footer CTA -->

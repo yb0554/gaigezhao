@@ -3,16 +3,66 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SiteHeader from '../../components/SiteHeader.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
+import { resolveSiteUrl } from '../../lib/site';
 
 const guides = (await getCollection('guides')).sort(
   (a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime()
 );
+
+const guidesPageUrl = resolveSiteUrl('/guides/');
+const homePageUrl = resolveSiteUrl('/');
+
+const guidesJsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'CollectionPage',
+      name: '证件照处理指南与避坑教程 — 改个照',
+      description:
+        '汇总考试报名照片压缩不模糊技巧、字节区间 1000/1024 进制换算、国考/会计/人事网官方照片处理工具避坑说明与实操指引。',
+      inLanguage: 'zh-CN',
+      ...(guidesPageUrl ? { url: guidesPageUrl } : {}),
+      mainEntity: {
+        '@type': 'ItemList',
+        numberOfItems: guides.length,
+        itemListElement: guides.map((entry, index) => {
+          const itemUrl = resolveSiteUrl(`/guides/${entry.id}/`);
+          return {
+            '@type': 'ListItem',
+            position: index + 1,
+            name: entry.data.title,
+            ...(itemUrl ? { url: itemUrl } : {}),
+          };
+        }),
+      },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: '首页',
+          ...(homePageUrl ? { item: homePageUrl } : {}),
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: '处理指南',
+          ...(guidesPageUrl ? { item: guidesPageUrl } : {}),
+        },
+      ],
+    },
+  ],
+};
 ---
 
 <BaseLayout
   title="证件照处理指南与避坑教程 — 改个照"
   description="汇总考试报名照片压缩不模糊技巧、字节区间 1000/1024 进制换算、国考/会计/人事网官方照片处理工具避坑说明与实操指引。"
+  keywords={['报名照压缩', '证件照教程', '官方照片处理工具', '20KB照片压缩', '200KB照片压缩']}
 >
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(guidesJsonLd)} />
   <SiteHeader />
 
   <main class="mx-auto max-w-4xl px-4 py-8 sm:py-10">

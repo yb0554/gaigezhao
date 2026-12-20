@@ -13,6 +13,7 @@ import {
   extractProvinceName,
   getProvinceOrderIndex,
 } from '../../data/provincePortals';
+import { resolveSiteUrl } from '../../lib/site';
 
 type GroupKey = 'national' | 'international' | 'regional' | 'general';
 
@@ -140,12 +141,60 @@ function buildSearchText(rule: PhotoRule): string {
     .join(' ')
     .toLowerCase();
 }
+const examsPageUrl = resolveSiteUrl('/exams/');
+const homePageUrl = resolveSiteUrl('/');
+
+const examsJsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'CollectionPage',
+      name: '考试与证件照官方规格目录 — 改个照',
+      description:
+        '按全国统考、语言留学、省级区域考务与常用标准整理的考试照片官方要求目录，附原文链接与核对日期。',
+      inLanguage: 'zh-CN',
+      ...(examsPageUrl ? { url: examsPageUrl } : {}),
+      mainEntity: {
+        '@type': 'ItemList',
+        numberOfItems: allRules.length,
+        itemListElement: allRules.map((rule, index) => {
+          const itemUrl = resolveSiteUrl(`/exams/${rule.id}/`);
+          return {
+            '@type': 'ListItem',
+            position: index + 1,
+            name: rule.name,
+            ...(itemUrl ? { url: itemUrl } : {}),
+          };
+        }),
+      },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: '首页',
+          ...(homePageUrl ? { item: homePageUrl } : {}),
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: '考试与政务规则',
+          ...(examsPageUrl ? { item: examsPageUrl } : {}),
+        },
+      ],
+    },
+  ],
+};
 ---
 
 <BaseLayout
   title="考试与证件照官方规格目录 — 改个照"
   description="按全国统考、语言留学、省级区域考务与常用标准整理的考试照片官方要求目录，紧凑高效查阅，支持一键导入本地零上传工具。"
+  keywords={['考试照片规格', '报名照尺寸', '证件照尺寸表', '国考', '教资', 'CPA', '法考', '雅思', '托福', '一寸二寸']}
 >
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(examsJsonLd)} />
   <SiteHeader />
 
   <main class="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">

@@ -9,6 +9,7 @@ import {
   type RuleCredibility,
   type RuleFlow,
 } from '../../rules/index';
+import { resolveSiteUrl } from '../../lib/site';
 
 export function getStaticPaths() {
   return getAllRules().map((rule) => ({
@@ -282,32 +283,92 @@ if (req.process_notes && req.process_notes.length > 0) {
 
 const flowMeta = formatFlowMeta(rule.flow);
 
-const jsonLd =
-  rule.faq && rule.faq.length > 0
+const latestCheckedDate = rule.sources
+  .map((s) => s.checked)
+  .filter((d): d is string => Boolean(d) && /^\d{4}-\d{2}-\d{2}$/.test(d))
+  .sort()
+  .at(-1);
+
+const pageUrl = resolveSiteUrl(`/exams/${rule.id}/`);
+const homeUrl = resolveSiteUrl('/');
+const examsUrl = resolveSiteUrl('/exams/');
+
+const breadcrumbJsonLd = {
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: '首页',
+      ...(homeUrl ? { item: homeUrl } : {}),
+    },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: '考试与政务规则',
+      ...(examsUrl ? { item: examsUrl } : {}),
+    },
+    {
+      '@type': 'ListItem',
+      position: 3,
+      name: rule.name,
+      ...(pageUrl ? { item: pageUrl } : {}),
+    },
+  ],
+};
+
+const webPageJsonLd = {
+  '@type': 'WebPage',
+  name: seoTitle,
+  description: seoDescription,
+  inLanguage: 'zh-CN',
+  ...(pageUrl ? { url: pageUrl } : {}),
+  ...(latestCheckedDate ? { dateModified: latestCheckedDate } : {}),
+  about: {
+    '@type': 'Thing',
+    name: `${rule.name}报名照片规格`,
+  },
+  ...(rule.sources.length > 0
     ? {
-        '@context': 'https://schema.org',
-        '@type': 'FAQPage',
-        name: seoTitle,
-        description: seoDescription,
-        mainEntity: rule.faq.map((item) => ({
-          '@type': 'Question',
-          name: item.q,
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: item.a,
-          },
+        citation: rule.sources.map((src) => ({
+          '@type': 'CreativeWork',
+          name: src.title,
+          url: src.url,
         })),
       }
-    : {
-        '@context': 'https://schema.org',
-        '@type': 'WebPage',
-        name: seoTitle,
-        description: seoDescription,
-      };
+    : {}),
+};
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    webPageJsonLd,
+    breadcrumbJsonLd,
+    ...(rule.faq && rule.faq.length > 0
+      ? [
+          {
+            '@type': 'FAQPage',
+            mainEntity: rule.faq.map((item) => ({
+              '@type': 'Question',
+              name: item.q,
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: item.a,
+              },
+            })),
+          },
+        ]
+      : []),
+  ],
+};
 ---
 
-<BaseLayout title={seoTitle} description={seoDescription}>
-  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+<BaseLayout
+  title={seoTitle}
+  description={seoDescription}
+  keywords={[rule.name, ...(rule.aliases ?? []), '照片尺寸', '报名照片', '证件照规格']}
+>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   <SiteHeader />
 
   <main class="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:py-10">

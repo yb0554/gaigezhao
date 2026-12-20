@@ -59,16 +59,20 @@ jobs:
 
           const violations = [];
           const extScriptRe = /<script\b[^>]*\bsrc\s*=\s*["\x27]\s*(?:https?:)?\/\/[^"\x27>]+/gi;
-          const extLinkRe = /<link\b[^>]*\bhref\s*=\s*["\x27]\s*(?:https?:)?\/\/[^"\x27>]+/gi;
+          const extLinkTagRe = /<link\b[^>]*\bhref\s*=\s*["\x27]\s*(?:https?:)?\/\/[^"\x27>]+[^>]*>/gi;
 
           for (const file of htmlFiles) {
             const html = fs.readFileSync(file, "utf8");
-            for (const re of [extScriptRe, extLinkRe]) {
-              re.lastIndex = 0;
-              let match;
-              while ((match = re.exec(html)) !== null) {
-                violations.push(`${file}: ${match[0]}`);
-              }
+            extScriptRe.lastIndex = 0;
+            let match;
+            while ((match = extScriptRe.exec(html)) !== null) {
+              violations.push(`${file}: ${match[0]}`);
+            }
+            extLinkTagRe.lastIndex = 0;
+            while ((match = extLinkTagRe.exec(html)) !== null) {
+              // Allow pure metadata canonical links; block stylesheets, icons, preconnect, etc.
+              if (/\brel\s*=\s*["\x27]canonical["\x27]/i.test(match[0])) continue;
+              violations.push(`${file}: ${match[0]}`);
             }
           }
 

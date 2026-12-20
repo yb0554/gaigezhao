@@ -1,15 +1,26 @@
 ---
 import '../styles/global.css';
+import { SITE_NAME, resolveSiteUrl } from '../lib/site';
 
 export interface Props {
   title?: string;
   description?: string;
+  keywords?: string[];
+  ogType?: 'website' | 'article';
+  canonicalPath?: string;
+  robots?: string;
 }
 
 const {
   title = '改个照 — 免费开源的考试与证件照规格处理工具',
   description = '纯浏览器本地处理各类考试与日常证件照：零上传、离线可用、官方规则可溯源。',
+  keywords,
+  ogType = 'website',
+  canonicalPath = Astro.url.pathname,
+  robots = 'index, follow, max-snippet:-1, max-image-preview:large',
 } = Astro.props;
+
+const canonicalUrl = resolveSiteUrl(canonicalPath);
 
 // frame-ancestors is enforced via public/_headers HTTP response header;
 // browsers ignore frame-ancestors inside <meta http-equiv="Content-Security-Policy">.
@@ -37,6 +48,21 @@ const metaCsp = [
     <meta name="referrer" content="no-referrer" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {keywords && keywords.length > 0 && (
+      <meta name="keywords" content={keywords.join(',')} />
+    )}
+    <meta name="robots" content={robots} />
+    {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <slot name="head" />
   </head>
   <body class="min-h-screen bg-paper text-gray-900 antialiased">
     <slot />

@@ -63,6 +63,8 @@ npm run preview
 - **腾讯云 EdgeOne Pages**：构建命令 `npm run validate:rules && npm run build`，输出目录 `dist`，国内访问更稳。
 - **GitHub Pages**：发布 `dist/` 目录即可；注：GitHub Pages 不读取 `_headers`，但页面内置的 `<meta http-equiv="Content-Security-Policy">` 仍会强制生效 `connect-src 'none'`。
 
+> **SEO 与 AI 检索（GEO）配置**：部署时在构建环境变量中设置 `SITE_URL=https://你的正式域名`，构建会自动生成带完整绝对地址的 `/sitemap.xml`、`/robots.txt`（已放行 Google/Bing/百度 及 GPT/Claude/Perplexity/Doubao 等检索爬虫）、`/llms.txt`、`/llms-full.txt`、`/rules.json` 以及各页面的 `canonical` / `og:url` 标签。
+
 ---
 
 ## 怎么确认它真的“零上传”？
